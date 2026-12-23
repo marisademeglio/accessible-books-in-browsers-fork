@@ -5,5 +5,7 @@ MIT license, included in `mathcat.js`. Built from
 [MathCAT](https://github.com/daisy/MathCAT) at the commits in
 [`build-mathcat.mjs`](../../../../scripts/build-mathcat.mjs), which also lists its changes to them.
 
-`mathcat.js` is the generated JavaScript, and `../mathcat.wasm` the library with its English speech
-rules. Loaded only on pages with equations.
+`mathcat.js` is the generated JavaScript, and `mathcat.wasm`, in
+[`release-assets/`](../../../../release-assets/), the library with its English speech rules. Only
+reader releases on the update channel carry `mathcat.wasm`: converted books don't, and the reader
+fetches it only on pages with equations.

@@ -1,5 +1,5 @@
-// Builds MathCAT for the reader: template/src/js/mathcat.wasm and its JavaScript,
-// template/src/js/vendor/mathcat.js. Run by hand, only to update MathCAT; both files are committed.
+// Builds MathCAT for the reader: release-assets/mathcat.wasm, which only channel releases carry,
+// and its JavaScript, template/src/js/vendor/mathcat.js. Run by hand, only to update MathCAT; both files are committed.
 // Needs Rust with the wasm32-unknown-unknown target, and diplomat-tool 0.16 (cargo install
 // diplomat-tool --version ^0.16; or set DIPLOMAT_TOOL). English speech only, to keep the file small.
 import { execFileSync } from 'node:child_process';
@@ -15,6 +15,7 @@ const SOURCES = {
     MathCAT: '8bfdccae61016c10be0f6162f7c0fa41e7c4eaa0',
 };
 const js = fileURLToPath(new URL('../template/src/js/', import.meta.url));
+const output = fileURLToPath(new URL('../release-assets/mathcat.wasm', import.meta.url));
 const work = await fs.mkdtemp(path.join(os.tmpdir(), 'webbook-mathcat-'));
 const run = (command, args, cwd) => execFileSync(command, args, { cwd, stdio: ['ignore', 'inherit', 'inherit'] });
 
@@ -78,8 +79,8 @@ export { wasm as default };
     await build({ entryPoints: [path.join(crate, 'entry.mjs')], bundle: true, format: 'esm', target: 'es2022',
         outfile: path.join(js, 'vendor/mathcat.js'), logLevel: 'error',
         banner: { js: `/*! MathCAT and MathCATForJS, https://github.com/daisy/MathCAT\n${license.trim()}\n*/` } });
-    await fs.copyFile(wasm, path.join(js, 'mathcat.wasm'));
-    console.log(`mathcat.wasm: ${(await fs.stat(path.join(js, 'mathcat.wasm'))).size} bytes`);
+    await fs.copyFile(wasm, output);
+    console.log(`mathcat.wasm: ${(await fs.stat(output)).size} bytes`);
 } finally {
     await fs.rm(work, { recursive: true, force: true });
 }

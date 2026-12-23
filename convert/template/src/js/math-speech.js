@@ -1,4 +1,5 @@
 // Words for equations, and moving through their parts, from MathCAT (vendor/mathcat.README.md).
+// Only a reader release from the update channel has it; a book's own reader leaves equations out.
 // Loaded only on a page with equations. MathCAT holds one equation at a time, so words for a whole
 // page are prepared ahead, in short turns, and exploring an equation holds that off.
 
@@ -21,16 +22,19 @@ export function languageOfMath(math) {
     return math.closest('[lang]')?.getAttribute('lang') ?? '';
 }
 
-const localReader = () => !window.webbookUI || window.webbookUI.local;
-
-// Next to the reader's script. A release's script runs from a blob: URL, so import.meta.url can't
-// say where that is; the bootstrap does (contracts/v0.md).
+// Next to the release's script, which runs from a blob: URL, so import.meta.url can't say where that
+// is; the bootstrap does (contracts/v0.md). Null in a book's own reader.
 export function engineURL() {
-    return new URL('mathcat.wasm', window.webbookUI?.script ?? new URL('src/js/main.js', document.baseURI)).href;
+    const ui = globalThis.window?.webbookUI;
+    return ui && !ui.local && ui.script ? new URL('mathcat.wasm', ui.script).href : null;
+}
+
+export function mathSpeechAvailable() {
+    return Boolean(engine || engineURL());
 }
 
 async function fetchEngine() {
-    const response = await fetch(engineURL(), localReader() ? {} : { mode: 'cors', credentials: 'omit', referrerPolicy: 'no-referrer' });
+    const response = await fetch(engineURL(), { mode: 'cors', credentials: 'omit', referrerPolicy: 'no-referrer' });
     if (!response.ok) throw new Error(`mathcat.wasm: ${response.status}`);
     return response.arrayBuffer();
 }
@@ -39,7 +43,7 @@ function loadMathEngine() {
     return loading ??= (async () => {
         const [{ init, MathCat, wasmSHA256 }, bytes] = await Promise.all([import('./vendor/mathcat.js'), fetchEngine()]);
         // A release's files are checked before they're used, as the bootstrap does for its script
-        if (!localReader() && await sha256(bytes) !== wasmSHA256) throw new Error('mathcat.wasm arrived damaged (checksum mismatch)');
+        if (await sha256(bytes) !== wasmSHA256) throw new Error('mathcat.wasm arrived damaged (checksum mismatch)');
         await init(bytes);
         MathCat.setRulesDir('Rules');
         for (const [name, value] of [['Language', 'en'], ['TTS', 'None'], ['SpeechStyle', 'ClearSpeak'],
@@ -81,6 +85,7 @@ const tidy = text => text.replace(/\s+/g, ' ').trim();
 
 // Speaks each equation in an element once, a few at a time so the page stays responsive
 export async function prepareMathSpeech(root) {
+    if (!mathSpeechAvailable()) return false;
     const equations = Array.from(root.querySelectorAll('math')).filter(math => !spoken.has(math)
         && mathLanguageSupported(languageOfMath(math)));
     if (!equations.length) return false;
@@ -116,10 +121,10 @@ function alternativeWords(math) {
     return /\p{L}{3,}/u.test(text) && !/[\\{}^_$]/.test(text) ? text : '';
 }
 
-// What read-aloud says for an equation, or null to leave it out: an empty one, one whose words
+// What read-aloud says for an equation, or null to leave it out: any in a book's own reader, an empty one, one whose words
 // aren't ready yet, or one in a language there are no words for
 export function mathText(math, lang) {
-    if (!math.textContent.trim()) return null;
+    if (!mathSpeechAvailable() || !math.textContent.trim()) return null;
     const supported = mathLanguageSupported(lang);
     if (supported && spoken.get(math)) return spoken.get(math);
     if (supported && !failed && !spoken.has(math)) return null;

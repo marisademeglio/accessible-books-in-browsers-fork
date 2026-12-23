@@ -42,6 +42,9 @@ test('runtime inventory crawls notes, data, lazy UI, inactive publisher CSS/font
   const remoteFiles=['main.js','style.css','offline-worker.js'].map(href=>({href,bytes:1,sha256:'a'.repeat(64)}));
   const remote=includeRemoteRelease(inventory,root,{channel:'https://ui.example/v0/',version:'2026-11-16',inventory:{version:1,contract:0,files:remoteFiles}});
   assert.equal(remote.files.length,inventory.files.length+3);assert.equal(remote.ui.remote.version,'2026-11-16');
+  const optional=[{href:'mathcat.wasm',for:'math',bytes:1,sha256:'b'.repeat(64)}],withOptional=list=>includeRemoteRelease(list,root,{channel:'https://ui.example/v0/',version:'2026-11-16',inventory:{version:1,contract:0,files:remoteFiles,optional}});
+  assert.deepEqual(inventory.uses,[]);assert.equal(withOptional(inventory).files.length,inventory.files.length+3);
+  const math=withOptional({...inventory,uses:['math']});assert.equal(math.files.length,inventory.files.length+4);assert(math.ui.remote.files.some(file=>file.url==='https://ui.example/v0/2026-11-16/mathcat.wasm'));
   assert.throws(()=>includeRemoteRelease(inventory,root,{channel:'https://ui.example/v0/',version:'2026-11-16',inventory:{version:1,contract:0,files:[...remoteFiles,{href:'../../../escape.js',bytes:1,sha256:'a'.repeat(64)}]}}));
  }finally{Object.assign(globalThis,originals);dom.window.close();}
 });

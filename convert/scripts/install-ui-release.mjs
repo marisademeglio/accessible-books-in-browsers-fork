@@ -10,7 +10,8 @@ if (!from || !to || !/^[A-Za-z0-9][A-Za-z0-9._-]{0,99}$/.test(version || ''))
 const source = path.resolve(from, version),
     target = path.resolve(to, version);
 const inventory = JSON.parse(await fs.readFile(path.join(source, 'ui-files.json'), 'utf8'));
-for (const file of inventory.files) {
+const files = [...inventory.files, ...(inventory.optional ?? [])];
+for (const file of files) {
     if (!/^[A-Za-z0-9._-]+$/.test(file.href)) throw new Error('Invalid release path');
     const bytes = await fs.readFile(path.join(source, file.href));
     if (createHash('sha256').update(bytes).digest('hex') !== file.sha256)
@@ -24,14 +25,14 @@ try {
     exists = false;
 }
 if (exists) {
-    for (const file of ['ui-files.json', ...inventory.files.map((file) => file.href)])
+    for (const file of ['ui-files.json', ...files.map((file) => file.href)])
         if (!(await fs.readFile(path.join(source, file))).equals(await fs.readFile(path.join(target, file))))
             throw new Error('Refusing to replace an existing immutable release');
 } else {
     await fs.mkdir(path.dirname(target), { recursive: true });
     await fs.mkdir(target);
     // File by file: newer Node refuses to copy a folder into one that exists
-    for (const file of ['ui-files.json', ...inventory.files.map((file) => file.href)])
+    for (const file of ['ui-files.json', ...files.map((file) => file.href)])
         await fs.copyFile(path.join(source, file), path.join(target, file), fsConstants.COPYFILE_EXCL);
 }
 for (const folder of ['checks', 'manifests']) {

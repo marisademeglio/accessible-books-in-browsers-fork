@@ -129,11 +129,7 @@ async function convert(input: string, output: string, template: string, options:
             ? imageRegistry.register(site.metadata.coverPath)
             : null;
 
-        let math = false;
-        for (const source of new Set(site.pages.map(page => page.sourcePath))) {
-            math ||= /<(?:[\w-]+:)?math[\s>]/.test(await fs.readFile(source, 'utf8'));
-        }
-        await copyUiAssets(template, outputPaths, { math });
+        await copyUiAssets(template, outputPaths);
         await writeServiceWorkerStub(outputPaths);
         const favicon = await createBookFavicon(site.metadata.coverPath, outputPaths);
 

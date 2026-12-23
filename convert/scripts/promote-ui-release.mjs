@@ -21,7 +21,7 @@ else {
         receipt.passed.length < 20
     )
         throw new Error('This release has no matching successful conformance result.');
-    for (const file of inventory.files) {
+    for (const file of [...inventory.files, ...(inventory.optional ?? [])]) {
         if (
             !/^[A-Za-z0-9._-]+$/.test(file.href) ||
             file.sha256 !== hash(await fs.readFile(path.join(channel, version, file.href)))

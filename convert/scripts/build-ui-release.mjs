@@ -49,18 +49,22 @@ try {
         ),
     );
     await fs.writeFile(path.join(output, 'offline-worker.js'), worker.join('\n'));
-    // Loaded from next to main.js, on pages with equations (math-speech.js)
-    await fs.copyFile(path.join(staging, 'src/js/mathcat.wasm'), path.join(output, 'mathcat.wasm'));
     const files = [];
     for (const href of (await fs.readdir(output)).sort()) {
         const bytes = await fs.readFile(path.join(output, href));
         files.push({ href, bytes: bytes.length, sha256: createHash('sha256').update(bytes).digest('hex') });
     }
+    // Fetched only by pages that need it, and saved offline only with books that do. Not among the
+    // required files, so earlier readers leave it out too.
+    const math = await fs.readFile(fileURLToPath(new URL('../release-assets/mathcat.wasm', import.meta.url)));
+    await fs.writeFile(path.join(output, 'mathcat.wasm'), math);
+    const optional = [{ href: 'mathcat.wasm', for: 'math', bytes: math.length, sha256: createHash('sha256').update(math).digest('hex') }];
     const inventory = {
         version: 1,
         contract: 0,
         revision: createHash('sha256').update(JSON.stringify(files)).digest('hex'),
         files,
+        optional,
     };
     await fs.writeFile(path.join(output, 'ui-files.json'), JSON.stringify(inventory, null, 2) + '\n');
     await fs.mkdir(path.dirname(release), { recursive: true });

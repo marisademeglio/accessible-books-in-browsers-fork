@@ -8,7 +8,7 @@ import { equationHere } from './copy-content.js';
 import { clearNarrationHighlight, highlightElm, highlightRanges, highlightedElement, lastNarratedElement, readingLine } from './narration-position.js';
 import { pageAudio } from './dom-utils.js';
 import { canPlay } from './skippability.js';
-import { languageOfMath, mathLanguageSupported, moveInMath, startExploring, stopExploring } from './math-speech.js';
+import { languageOfMath, mathLanguageSupported, mathSpeechAvailable, moveInMath, startExploring, stopExploring } from './math-speech.js';
 import { canSpeak, currentSpeechMath, highlightCurrentSpeechPiece, pauseSpeech, playSpeechAfter, speakAside,
     speechAvailable, speechPlaying, stopAside } from './speech-player.js';
 import { showShortcutHint } from './keyboard-shortcuts.js';
@@ -57,7 +57,7 @@ export function initMathExplorer() {
 }
 
 function explorable(math) {
-    if (!math?.isConnected || !math.textContent.trim() || math.closest('[hidden], [aria-hidden="true"]')) return false;
+    if (!mathSpeechAvailable() || !math?.isConnected || !math.textContent.trim() || math.closest('[hidden], [aria-hidden="true"]')) return false;
     const lang = languageOfMath(math);
     return mathLanguageSupported(lang) && canSpeak(lang) && canPlay(math);
 }

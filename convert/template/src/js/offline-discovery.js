@@ -1,6 +1,6 @@
 import { resourceURL, cssReferences, srcsetReferences, kindFor, validators, sha256, LIMITS, workerScriptURL } from './offline-resources.js';
 export async function discoverBook(root, { signal, onProgress = () => {}, current = location.href } = {}) {
-    const entries = new Map(); let discoveryBytes = 0;
+    const entries = new Map(); let discoveryBytes = 0, math = false;
     const add = (href, base = root, options = {}) => {
         const url = resourceURL(href, base, root, options);
         if (!url) return null;
@@ -50,6 +50,7 @@ export async function discoverBook(root, { signal, onProgress = () => {}, curren
         if (text === null) continue;
         if (entry.kind === 'html') {
             const doc = new DOMParser().parseFromString(text, 'text/html');
+            math ||= Boolean(doc.querySelector('main math'));
             const base = doc.querySelector('base[href]')?.getAttribute('href');
             const baseURL = base ? resourceURL(base, entry.url, root) : entry.url;
             for (const node of doc.querySelectorAll('a[href]')) {
@@ -83,7 +84,7 @@ export async function discoverBook(root, { signal, onProgress = () => {}, curren
     const files = Array.from(entries.values()).sort((a, b) => a.url.localeCompare(b.url));
     const bytes = files.reduce((sum, file) => sum + (file.size || 0), 0);
     if (bytes > LIMITS.bytes) throw new Error('This book exceeds the offline storage limit.');
-    return { files, bytes, sizeKnown: files.every(file => file.size !== null && file.size !== undefined),
+    return { files, bytes, uses: math ? ['math'] : [], sizeKnown: files.every(file => file.size !== null && file.size !== undefined),
         ui: { contract, localRevision: inventory.revision, protocol: 1 } };
 }
 export function compareInventory(saved, fresh) {
@@ -107,7 +108,9 @@ export function includeRemoteRelease(list, root, remote) {
     const base = new URL(remote.version + '/', remote.channel);
     workerScriptURL(root, { channel: remote.channel, worker: new URL('offline-worker.js', base).href });
     if (remote.inventory?.version !== 1 || remote.inventory.contract !== list.ui.contract || !Array.isArray(remote.inventory.files)) throw new Error('Incompatible remote UI inventory.');
-    const entries = remote.inventory.files.map(file => {
+    // Optional files (the speech engine for equations) come along only with a book that uses them
+    const optional = (Array.isArray(remote.inventory.optional) ? remote.inventory.optional : []).filter(file => list.uses?.includes(file.for));
+    const entries = [...remote.inventory.files, ...optional].map(file => {
         const url = new URL(file.href, base);
         if (!url.href.startsWith(base.href) || /(?:^|\/)\.\.(?:\/|$)|[\\\u0000]/.test(decodeURIComponent(url.pathname)) || url.search || url.hash || !/^[a-f0-9]{64}$/.test(file.sha256) || !Number.isSafeInteger(file.bytes) || file.bytes < 0) throw new Error('Invalid remote UI inventory.');
         return { url: url.href, kind: kindFor(url.href), size: file.bytes, sha256: file.sha256 };

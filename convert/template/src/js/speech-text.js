@@ -2,6 +2,8 @@
 // utterance or its highlight. This module does not depend on the speech engine.
 const BLOCK = 'address, article, aside, blockquote, caption, dd, div, dl, dt, fieldset, figcaption, figure, footer, form, h1, h2, h3, h4, h5, h6, header, hr, legend, li, nav, ol, p, pre, section, table, tbody, td, th, thead, tr, ul, [role="heading"]';
 const EXCLUDED = '.webbook, [data-webbook-reader], [hidden], [aria-hidden="true" i], audio, img, math, picture, rp, rt, script, style, svg, template, video';
+// The reader's own boxes around a display equation (copy-content.js, and the converter's scrolling one)
+const EQUATION_BOX = '[data-webbook-copy-unit], .webbook-copy-source, .webbook-equation-scroll';
 const MAX_UTTERANCE_LENGTH = 200;
 
 function languageTag(value, fallback) {
@@ -82,7 +84,9 @@ export function collectSpeechPieces(main, canRead = () => true, mathText = () =>
     function visit(element, parentBlock, parentLang) {
         if (element.localName === 'math' && canRead(element)
             && !element.matches('[hidden], [aria-hidden="true" i]') && appendMath(element)) return;
-        if (element.matches(EXCLUDED) || !canRead(element)) {
+        const holdsSpokenMath = element.matches(EQUATION_BOX) && !element.matches('[hidden], [aria-hidden="true" i]')
+            && Array.from(element.querySelectorAll('math')).some(math => mathText(math, languageTag(math.closest('[lang]')?.getAttribute('lang'), lang)));
+        if ((element.matches(EXCLUDED) && !holdsSpokenMath) || element.matches('[data-webbook-copy-control]') || !canRead(element)) {
             if (element.matches('img, math, picture, svg')) append(' ', null);
             group++;
             return;

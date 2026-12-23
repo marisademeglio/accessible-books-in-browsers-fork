@@ -7,7 +7,7 @@ import { engineURL, mathText, moveInMath, prepareMathSpeech, setMathEngine, star
 import { collectSpeechPieces } from '../src/js/speech-text.js';
 import { sha256 } from '../src/js/offline-resources.js';
 
-await init(await readFile(new URL('../src/js/mathcat.wasm', import.meta.url)));
+await init(await readFile(new URL('../../release-assets/mathcat.wasm', import.meta.url)));
 MathCat.setRulesDir('Rules');
 for (const [name, value] of [['Language', 'en'], ['TTS', 'None'], ['SpeechStyle', 'ClearSpeak']]) MathCat.setPreference(name, value);
 
@@ -31,6 +31,17 @@ test('an equation is read in its sentence and highlighted with it', async () => 
     const { math, end } = content[0].maths[0];
     assert.equal(math, doc.querySelector('math'));
     assert.equal(content[0].text.slice(end), ' is small,');
+});
+
+test('a display equation is read inside the boxes the reader puts around it, without their controls', async () => {
+    const html = `<main lang="en"><p>Before.</p><div class="webbook-equation"><span class="webbook-equation-scroll" data-webbook-reader>
+        <span class="webbook-copy-unit" data-webbook-reader data-webbook-copy-unit><span class="webbook-copy-source" data-webbook-reader>
+        <math display="block"><mi>x</mi><mo>=</mo><mn>1</mn></math></span><button data-webbook-copy-control>Copy</button></span></span>
+        <span class="webbook-equation-number">(1.6)</span></div><p>After.</p></main>`;
+    const { content } = await pieces(html);
+    assert.deepEqual(content.map(piece => piece.text), ['Before.', 'x is equal to 1 (1.6)', 'After.']);
+    const doc = new JSDOM(html).window.document;
+    assert.deepEqual(collectSpeechPieces(doc.querySelector('main')).map(piece => piece.text), ['Before.', '(1.6)', 'After.']);
 });
 
 test('an equation without words uses alttext that has words, or its name, and never a blank', async () => {
@@ -61,13 +72,17 @@ test('moving in an equation finds each part on the page', async () => {
     stopExploring();
 });
 
-test('the engine loads from beside the reader in use, and matches its checksum', async t => {
-    const before = [globalThis.window, globalThis.document];
-    t.after(() => { [globalThis.window, globalThis.document] = before; });
-    globalThis.window = {};
-    globalThis.document = { baseURI: 'https://books.example/book/chapter.html' };
-    assert.equal(engineURL(), 'https://books.example/book/src/js/mathcat.wasm');
-    window.webbookUI = { script: 'https://channel.example/v0/2026-12-23/main.js' };
+test('the engine comes from the release in use, matches its checksum, and a book’s own reader has none', async t => {
+    const before = globalThis.window;
+    t.after(() => { globalThis.window = before; });
+    globalThis.window = { webbookUI: { script: 'https://channel.example/v0/2026-12-23/main.js' } };
     assert.equal(engineURL(), 'https://channel.example/v0/2026-12-23/mathcat.wasm');
-    assert.equal(await sha256(await readFile(new URL('../src/js/mathcat.wasm', import.meta.url))), wasmSHA256);
+    assert.equal(await sha256(await readFile(new URL('../../release-assets/mathcat.wasm', import.meta.url))), wasmSHA256);
+
+    window.webbookUI = { local: true, script: 'https://books.example/book/src/js/main.js' };
+    assert.equal(engineURL(), null);
+    const doc = new JSDOM(`<main lang="en"><p>Here ${fraction} ends.</p></main>`).window.document;
+    setMathEngine(null);
+    assert.equal(await prepareMathSpeech(doc.querySelector('main')), false);
+    assert.deepEqual(collectSpeechPieces(doc.querySelector('main'), undefined, mathText).map(piece => piece.text), ['Here ends.']);
 });
