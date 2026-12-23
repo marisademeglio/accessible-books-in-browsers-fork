@@ -22,7 +22,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 */
 
-// ../../../../tmp/webbook-mathcat-TJZiSV/MathCATForJS/bindings/diplomat-runtime.mjs
+// ../../../../tmp/webbook-mathcat-ujKPdB/MathCATForJS/bindings/diplomat-runtime.mjs
 var internalConstructor = /* @__PURE__ */ Symbol("constructor");
 function readString8(wasm2, ptr, len) {
   const buf = new Uint8Array(wasm2.memory.buffer, ptr, len);
@@ -312,7 +312,7 @@ var FunctionParamAllocator = class {
 };
 var FUNCTION_PARAM_ALLOC = new FunctionParamAllocator();
 
-// ../../../../tmp/webbook-mathcat-TJZiSV/MathCATForJS/bindings/diplomat-wasm.mjs
+// ../../../../tmp/webbook-mathcat-ujKPdB/MathCATForJS/bindings/diplomat-wasm.mjs
 var wasm;
 var unused = () => 0;
 var imports = {
@@ -344,7 +344,7 @@ async function init(bytes) {
   wasm.diplomat_init();
 }
 
-// ../../../../tmp/webbook-mathcat-TJZiSV/MathCATForJS/bindings/BraillePosition.mjs
+// ../../../../tmp/webbook-mathcat-ujKPdB/MathCATForJS/bindings/BraillePosition.mjs
 var BraillePosition = class _BraillePosition {
   #start;
   get start() {
@@ -427,7 +427,7 @@ var BraillePosition = class _BraillePosition {
   }
 };
 
-// ../../../../tmp/webbook-mathcat-TJZiSV/MathCATForJS/bindings/MathCatError.mjs
+// ../../../../tmp/webbook-mathcat-ujKPdB/MathCATForJS/bindings/MathCatError.mjs
 var MathCatError_box_destroy_registry = new FinalizationRegistry((ptr) => {
   wasm.MathCatError_destroy(ptr);
 });
@@ -468,7 +468,7 @@ var MathCatError = class {
   }
 };
 
-// ../../../../tmp/webbook-mathcat-TJZiSV/MathCATForJS/bindings/MathCatStringList.mjs
+// ../../../../tmp/webbook-mathcat-ujKPdB/MathCATForJS/bindings/MathCatStringList.mjs
 var MathCatStringList_box_destroy_registry = new FinalizationRegistry((ptr) => {
   wasm.MathCatStringList_destroy(ptr);
 });
@@ -528,7 +528,7 @@ var MathCatStringList = class {
   }
 };
 
-// ../../../../tmp/webbook-mathcat-TJZiSV/MathCATForJS/bindings/MathCatNavigationHighlight.mjs
+// ../../../../tmp/webbook-mathcat-ujKPdB/MathCATForJS/bindings/MathCatNavigationHighlight.mjs
 var MathCatNavigationHighlight_box_destroy_registry = new FinalizationRegistry((ptr) => {
   wasm.MathCatNavigationHighlight_destroy(ptr);
 });
@@ -575,7 +575,7 @@ var MathCatNavigationHighlight = class {
   }
 };
 
-// ../../../../tmp/webbook-mathcat-TJZiSV/MathCATForJS/bindings/MathCat.mjs
+// ../../../../tmp/webbook-mathcat-ujKPdB/MathCATForJS/bindings/MathCat.mjs
 var MathCat_box_destroy_registry = new FinalizationRegistry((ptr) => {
   wasm.MathCat_destroy(ptr);
 });
@@ -926,7 +926,11 @@ var MathCat = class {
     return this.#internalConstructor(...arguments);
   }
 };
+
+// ../../../../tmp/webbook-mathcat-ujKPdB/MathCATForJS/entry.mjs
+var wasmSHA256 = "0be0d199c29371011cf12c9db0054a61f5d51b63a2bd889a28d2e3a09ecdcacf";
 export {
   MathCat,
-  init
+  init,
+  wasmSHA256
 };

@@ -7,6 +7,7 @@ import { fileURLToPath } from 'node:url';
 import fs from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
+import { createHash } from 'node:crypto';
 import { build } from 'esbuild';
 
 const SOURCES = {
@@ -69,13 +70,15 @@ export async function init(bytes) {
 }
 export { wasm as default };
 `);
+    const wasm = path.join(crate, 'target/wasm32-unknown-unknown/release/libmathcat_js.wasm');
     await fs.writeFile(path.join(crate, 'entry.mjs'),
-        "export { init } from './bindings/diplomat-wasm.mjs';\nexport { MathCat } from './bindings/MathCat.mjs';\n");
+        "export { init } from './bindings/diplomat-wasm.mjs';\nexport { MathCat } from './bindings/MathCat.mjs';\n"
+            + `export const wasmSHA256 = '${createHash('sha256').update(await fs.readFile(wasm)).digest('hex')}';\n`);
     const license = await fs.readFile(path.join(crate, 'LICENSE'), 'utf8');
     await build({ entryPoints: [path.join(crate, 'entry.mjs')], bundle: true, format: 'esm', target: 'es2022',
         outfile: path.join(js, 'vendor/mathcat.js'), logLevel: 'error',
         banner: { js: `/*! MathCAT and MathCATForJS, https://github.com/daisy/MathCAT\n${license.trim()}\n*/` } });
-    await fs.copyFile(path.join(crate, 'target/wasm32-unknown-unknown/release/libmathcat_js.wasm'), path.join(js, 'mathcat.wasm'));
+    await fs.copyFile(wasm, path.join(js, 'mathcat.wasm'));
     console.log(`mathcat.wasm: ${(await fs.stat(path.join(js, 'mathcat.wasm'))).size} bytes`);
 } finally {
     await fs.rm(work, { recursive: true, force: true });

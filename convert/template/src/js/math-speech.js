@@ -2,6 +2,8 @@
 // Loaded only on a page with equations. MathCAT holds one equation at a time, so words for a whole
 // page are prepared ahead, in short turns, and exploring an equation holds that off.
 
+import { sha256 } from './offline-resources.js';
+
 let engine = null;
 let loading = null;
 let failed = false;
@@ -19,15 +21,25 @@ export function languageOfMath(math) {
     return math.closest('[lang]')?.getAttribute('lang') ?? '';
 }
 
+const localReader = () => !window.webbookUI || window.webbookUI.local;
+
+// Next to the reader's script. A release's script runs from a blob: URL, so import.meta.url can't
+// say where that is; the bootstrap does (contracts/v0.md).
+export function engineURL() {
+    return new URL('mathcat.wasm', window.webbookUI?.script ?? new URL('src/js/main.js', document.baseURI)).href;
+}
+
+async function fetchEngine() {
+    const response = await fetch(engineURL(), localReader() ? {} : { mode: 'cors', credentials: 'omit', referrerPolicy: 'no-referrer' });
+    if (!response.ok) throw new Error(`mathcat.wasm: ${response.status}`);
+    return response.arrayBuffer();
+}
+
 function loadMathEngine() {
     return loading ??= (async () => {
-        const [{ init, MathCat }, bytes] = await Promise.all([
-            import('./vendor/mathcat.js'),
-            fetch(new URL('./mathcat.wasm', import.meta.url)).then(response => {
-                if (!response.ok) throw new Error(`mathcat.wasm: ${response.status}`);
-                return response.arrayBuffer();
-            })
-        ]);
+        const [{ init, MathCat, wasmSHA256 }, bytes] = await Promise.all([import('./vendor/mathcat.js'), fetchEngine()]);
+        // A release's files are checked before they're used, as the bootstrap does for its script
+        if (!localReader() && await sha256(bytes) !== wasmSHA256) throw new Error('mathcat.wasm arrived damaged (checksum mismatch)');
         await init(bytes);
         MathCat.setRulesDir('Rules');
         for (const [name, value] of [['Language', 'en'], ['TTS', 'None'], ['SpeechStyle', 'ClearSpeak'],

@@ -2,9 +2,10 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { test } from 'node:test';
 import { JSDOM } from 'jsdom';
-import { init, MathCat } from '../src/js/vendor/mathcat.js';
-import { mathText, moveInMath, prepareMathSpeech, setMathEngine, startExploring, stopExploring } from '../src/js/math-speech.js';
+import { init, MathCat, wasmSHA256 } from '../src/js/vendor/mathcat.js';
+import { engineURL, mathText, moveInMath, prepareMathSpeech, setMathEngine, startExploring, stopExploring } from '../src/js/math-speech.js';
 import { collectSpeechPieces } from '../src/js/speech-text.js';
+import { sha256 } from '../src/js/offline-resources.js';
 
 await init(await readFile(new URL('../src/js/mathcat.wasm', import.meta.url)));
 MathCat.setRulesDir('Rules');
@@ -58,4 +59,15 @@ test('moving in an equation finds each part on the page', async () => {
     assert.deepEqual(moveInMath('ZoomOutAll').elements.length > 0, true);
     assert.equal(math.hasAttribute('id'), false);
     stopExploring();
+});
+
+test('the engine loads from beside the reader in use, and matches its checksum', async t => {
+    const before = [globalThis.window, globalThis.document];
+    t.after(() => { [globalThis.window, globalThis.document] = before; });
+    globalThis.window = {};
+    globalThis.document = { baseURI: 'https://books.example/book/chapter.html' };
+    assert.equal(engineURL(), 'https://books.example/book/src/js/mathcat.wasm');
+    window.webbookUI = { script: 'https://channel.example/v0/2026-12-23/main.js' };
+    assert.equal(engineURL(), 'https://channel.example/v0/2026-12-23/mathcat.wasm');
+    assert.equal(await sha256(await readFile(new URL('../src/js/mathcat.wasm', import.meta.url))), wasmSHA256);
 });
