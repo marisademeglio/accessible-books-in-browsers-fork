@@ -49,6 +49,8 @@ try {
         ),
     );
     await fs.writeFile(path.join(output, 'offline-worker.js'), worker.join('\n'));
+    // Found next to main.js by math-speech.js
+    await fs.copyFile(path.join(staging, 'src/js/mathcat.wasm'), path.join(output, 'mathcat.wasm'));
     const files = [];
     for (const href of (await fs.readdir(output)).sort()) {
         const bytes = await fs.readFile(path.join(output, href));

@@ -4,6 +4,7 @@ import { readingEnd } from './reading-axis.js';
 import { announceReaderAction } from './reader-actions.js';
 import { canPlay } from './skippability.js';
 import { collectSpeechPieces, speechPageLanguage } from './speech-text.js';
+import { mathText, prepareMathSpeech } from './math-speech.js';
 import { playSpeechStructureSounds } from './structure-sounds.js';
 import { isContentsPage } from './dom-utils.js';
 
@@ -66,6 +67,15 @@ export function startSpeechPage(autoplay) {
         language: speechPageLanguage(main), pieces: [], current: null, lastSpokenElement: null
     };
     refreshPage();
+    if (main.querySelector('math')) {
+        const arriving = page;
+        const refresh = () => { if (page === arriving) refreshPage(); };
+        // Refreshed after a failure too: equations are then said by name
+        prepareMathSpeech(main).then(refresh, error => {
+            console.warn('Speech for equations is unavailable.', error);
+            refresh();
+        });
+    }
 }
 
 export function stopSpeechForNavigation() {
@@ -98,7 +108,7 @@ function refreshPage() {
     const hasPageVoice = localVoiceFor(voices, page.language);
     const captionMode = page.main.getAttribute('aria-hidden') === 'true';
     const previous = page.current;
-    const collected = hasPageVoice && !captionMode ? collectSpeechPieces(page.main, canPlay) : [];
+    const collected = hasPageVoice && !captionMode ? collectSpeechPieces(page.main, canPlay, mathText) : [];
     const voicesByLanguage = new Map();
     page.pieces = collected.filter(piece => {
         if (!voicesByLanguage.has(piece.lang)) voicesByLanguage.set(piece.lang, localVoiceFor(voices, piece.lang));
@@ -259,7 +269,59 @@ export function highlightCurrentSpeechPiece() {
     if (piece) highlightRanges(piece.ranges, piece.element);
 }
 
-function speakPiece(piece, { structureSounds = true } = {}) {
+// The equations in the phrase being read, or where reading paused
+export function currentSpeechMath() {
+    return page?.current?.maths?.map(({ math }) => math) ?? [];
+}
+
+// Reading on from just after an equation, in the middle of a sentence or not
+export function playSpeechAfter(math) {
+    if (!speechAvailable() || page.leaving) return false;
+    const piece = page.pieces.findLast(piece => piece.maths?.some(entry => entry.math === math));
+    if (!piece) return false;
+    const rest = piece.text.slice(piece.maths.find(entry => entry.math === math).end).replace(/^[\s\p{P}]+/u, '');
+    if (rest) return speakPiece(piece, { structureSounds: false, text: rest });
+    page.current = piece;
+    page.lastSpokenElement = piece.element;
+    continueAfterPhrase();
+    return true;
+}
+
+export function canSpeak(lang) {
+    return Boolean(engine && localVoiceFor(engine.getVoices(), lang));
+}
+
+// Something said on request, apart from reading the page (math-explorer.js). Reading is paused first.
+let aside = null;
+export function speakAside(text, lang) {
+    stopAside();
+    const voice = engine && localVoiceFor(engine.getVoices(), lang);
+    if (!voice || !text) return;
+    const next = aside = new window.SpeechSynthesisUtterance(text);
+    next.lang = lang;
+    next.voice = voice;
+    next.rate = speechRate();
+    next.onend = next.onerror = () => { if (aside === next) aside = null; };
+    pendingSpeak = setTimeout(() => {
+        if (aside === next) engine.speak(next);
+    }, Math.max(0, canceledAt + AFTER_CANCEL_MS - performance.now()));
+}
+
+export function stopAside() {
+    if (!aside) return;
+    aside = null;
+    clearTimeout(pendingSpeak);
+    engine.cancel();
+    canceledAt = performance.now();
+}
+
+function speechRate() {
+    let rate = 100;
+    try { rate = Number(localStorage.getItem('webbook-rate')) || 100; } catch {}
+    return Math.max(50, Math.min(200, rate)) / 100;
+}
+
+function speakPiece(piece, { structureSounds = true, text = piece.text } = {}) {
     const voice = localVoiceFor(engine.getVoices(), piece.lang);
     if (!voice) {
         pauseSpeech();
@@ -267,6 +329,7 @@ function speakPiece(piece, { structureSounds = true } = {}) {
         announceReaderAction('A local voice for this text is unavailable.');
         return false;
     }
+    stopAside();
     page.current = piece;
     page.autoplay = false;
     clearTransition();
@@ -280,12 +343,10 @@ function speakPiece(piece, { structureSounds = true } = {}) {
         return true;
     }
     try {
-        const next = new window.SpeechSynthesisUtterance(piece.text);
+        const next = new window.SpeechSynthesisUtterance(text);
         next.lang = piece.lang;
         next.voice = voice;
-        let rate = 100;
-        try { rate = Number(localStorage.getItem('webbook-rate')) || 100; } catch {}
-        next.rate = Math.max(50, Math.min(200, rate)) / 100;
+        next.rate = speechRate();
         next.onstart = () => watchCompletion(next, 0);
         let lastBoundary = 0;
         next.onboundary = e => {

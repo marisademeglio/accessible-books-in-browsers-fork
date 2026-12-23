@@ -111,13 +111,15 @@ async function inertSvg(source: string, report?: ConversionReport): Promise<Buff
     return new (new JSDOM('').window.XMLSerializer)().serializeToString(doc);
 }
 
-async function copyUiAssets(template: string, outputPaths: OutputPaths): Promise<void> {
+// math: false leaves out the speech engine for equations (2.6 MB) from a book that has none
+async function copyUiAssets(template: string, outputPaths: OutputPaths, { math = true } = {}): Promise<void> {
     await Promise.all(UI_ASSET_DIRS.map(async dirname => {
         const source = path.join(template, dirname);
         if (await fs.pathExists(source)) {
             await fs.copy(source, path.join(outputPaths.stagingDir, dirname));
         }
     }));
+    if (!math) await fs.remove(path.join(outputPaths.stagingDir, 'src/js/mathcat.wasm'));
     // A bundled reader has the shell built in; the separate modules fetch it
     if (!await useReaderBundle(template, outputPaths)) {
         const shell = await readerShell(template);

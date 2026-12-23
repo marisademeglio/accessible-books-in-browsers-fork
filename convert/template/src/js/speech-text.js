@@ -15,7 +15,8 @@ export function speechPageLanguage(main) {
     return languageTag(main?.getAttribute('lang'), fallback);
 }
 
-export function collectSpeechPieces(main, canRead = () => true) {
+// mathText(math, lang) gives the words for an equation, or null to leave it out
+export function collectSpeechPieces(main, canRead = () => true, mathText = () => null) {
     if (!main) return [];
     const doc = main.ownerDocument;
     const pieces = [];
@@ -31,10 +32,20 @@ export function collectSpeechPieces(main, canRead = () => true) {
         return segmenters.get(key);
     }
 
-    function append(value, node) {
+    function append(value, node, math) {
         if (!value) return;
-        chunks.push({ start: text.length, end: text.length + value.length, node, group });
+        // "x is" after an equation that ends the element before it: keep the words apart
+        if (!math && chunks.at(-1)?.math && /^[\p{L}\p{N}]/u.test(value)) text += ' ';
+        chunks.push({ start: text.length, end: text.length + value.length, node, group, math });
         text += value;
+    }
+
+    function appendMath(math) {
+        const words = mathText(math, lang);
+        if (!words) return false;
+        if (text && !/\s$/.test(text)) append(' ', null);
+        append(words, math, true);
+        return true;
     }
 
     let block = main, lang = speechPageLanguage(main);
@@ -48,11 +59,18 @@ export function collectSpeechPieces(main, canRead = () => true) {
                     match => ({ segment: match[0], index: match.index }));
             let firstChunk = 0;
             for (const { segment, index } of sentences) {
-                for (const [start, end] of splitSentence(segment, index, lang, segmenter)) {
+                // An equation's own commas are pauses within it, not places to stop
+                const inMath = at => chunks.some(chunk => chunk.math && chunk.start <= at && at < chunk.end);
+                for (const [start, end] of splitSentence(segment, index, lang, segmenter, inMath)) {
                     while (chunks[firstChunk]?.end <= start) firstChunk++;
                     const ranges = rangesForText(doc, chunks, firstChunk, start, end);
                     if (ranges.length) {
-                        pieces.push({ text: text.slice(start, end).replace(/\s+/gu, ' '), lang, element: block, ranges });
+                        const piece = { text: text.slice(start, end).replace(/\s+/gu, ' '), lang, element: block, ranges };
+                        // Where each equation ends in the piece's text, to carry on reading after it
+                        const maths = chunks.filter(chunk => chunk.math && chunk.start < end && chunk.end > start)
+                            .map(chunk => ({ math: chunk.node, end: text.slice(start, Math.min(end, chunk.end)).replace(/\s+/gu, ' ').length }));
+                        if (maths.length) piece.maths = maths;
+                        pieces.push(piece);
                     }
                 }
             }
@@ -62,6 +80,8 @@ export function collectSpeechPieces(main, canRead = () => true) {
     }
 
     function visit(element, parentBlock, parentLang) {
+        if (element.localName === 'math' && canRead(element)
+            && !element.matches('[hidden], [aria-hidden="true" i]') && appendMath(element)) return;
         if (element.matches(EXCLUDED) || !canRead(element)) {
             if (element.matches('img, math, picture, svg')) append(' ', null);
             group++;
@@ -108,9 +128,10 @@ export function collectSpeechPieces(main, canRead = () => true) {
     return pieces;
 }
 
-function* splitSentence(sentence, offset, lang, segmenter) {
+function* splitSentence(sentence, offset, lang, segmenter, inMath) {
     let start = 0;
     for (const comma of sentence.matchAll(/[,،、，][\p{Pe}\p{Pf}"']*/gu)) {
+        if (inMath(offset + comma.index)) continue;
         const before = sentence.slice(Math.max(0, comma.index - 2), comma.index);
         const after = sentence.slice(comma.index + 1, comma.index + 3);
         if (/\p{Nd}$/u.test(before) && /^\p{Nd}/u.test(after)) continue;
@@ -155,10 +176,12 @@ function rangesForText(doc, chunks, firstChunk, start, end) {
         if (group !== chunk.group) {
             group = chunk.group;
             range = doc.createRange();
-            range.setStart(chunk.node, Math.max(0, start - chunk.start));
+            if (chunk.math) range.setStartBefore(chunk.node);
+            else range.setStart(chunk.node, Math.max(0, start - chunk.start));
             ranges.push(range);
         }
-        range.setEnd(chunk.node, Math.min(chunk.end, end) - chunk.start);
+        if (chunk.math) range.setEndAfter(chunk.node);
+        else range.setEnd(chunk.node, Math.min(chunk.end, end) - chunk.start);
     }
     return ranges;
 }

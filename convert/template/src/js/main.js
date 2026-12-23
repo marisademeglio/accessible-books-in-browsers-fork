@@ -32,6 +32,7 @@ import { initReaderActionNotice } from './reader-actions.js';
 import { initSettingsTransfer } from './settings-transfer.js';
 import { initCopyContent } from './copy-content.js';
 import { initImageViewer } from './image-viewer.js';
+import { initMathExplorer } from './math-explorer.js';
 import { initResponsiveEquations } from './responsive-equations.js';
 import { initWhereAmI } from './where-am-i.js';
 import { initWritingMode } from './writing-mode.js';
@@ -64,6 +65,7 @@ export async function init() {
     initNotesInPlace();
     initCopyContent();
     initImageViewer();
+    initMathExplorer();
     initResponsiveEquations();
     initSettingsTransfer();
     initOfflineReading();
