@@ -75,14 +75,15 @@ function equationBeingRead() {
     return [narrated, ...narrated.querySelectorAll('math')].find(element => element.localName === 'math' && explorable(element)) ?? null;
 }
 
-// The selected or focused equation, the one being read, or the first in view
+// The selected or focused equation, the one being read, or the next one from the top of the window
+// (the page's last, below that)
 function equationToExplore() {
     const chosen = equationHere(undefined, document.activeElement, null).math;
     if (chosen && explorable(chosen)) return chosen;
-    return equationBeingRead() ?? (offered && explorable(offered) ? offered : null) ?? equations().find(math => {
-        const rect = math.getBoundingClientRect();
-        return rect.bottom > readingLine() && rect.top < window.innerHeight;
-    }) ?? null;
+    const read = equationBeingRead() ?? (offered && explorable(offered) ? offered : null);
+    if (read) return read;
+    const all = equations();
+    return all.find(math => math.getBoundingClientRect().bottom > readingLine()) ?? all.at(-1) ?? null;
 }
 
 // "equation 1.4", from the book's own number for it, or just "equation"
