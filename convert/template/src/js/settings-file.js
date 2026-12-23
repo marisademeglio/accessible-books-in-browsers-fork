@@ -38,6 +38,8 @@ export const SETTINGS_DEFINITIONS = Object.freeze({
     'webbook-dialog-backdrop-blur': boolean,
     'webbook-toolbar-auto-hide': boolean,
     'webbook-rate': percent,
+    'webbook-silent-pacing': boolean,
+    'webbook-pacing-unit': oneOf('phrase', 'sentence', 'paragraph'),
     'webbook-caption-mode': boolean,
     'webbook-skip-pagebreak': boolean,
     'webbook-skip-footnote': boolean,

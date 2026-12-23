@@ -1,10 +1,11 @@
 import { requestAutoplayForForwardSpineLink } from './autoplay.js';
-import { clearNarrationHighlight, highlightRanges, rangeBounds, readingLine } from './narration-position.js';
+import { clearNarrationHighlight, highlightRanges, rangeBounds, readingLine, keepPlaceInView } from './narration-position.js';
 import { readingEnd } from './reading-axis.js';
 import { announceReaderAction } from './reader-actions.js';
 import { canPlay } from './skippability.js';
 import { collectSpeechPieces, speechPageLanguage } from './speech-text.js';
 import { mathText, prepareMathSpeech } from './math-speech.js';
+import { SilentUtterance, pacingUnit, silentPacingOn } from './silent-pacing.js';
 import { playSpeechStructureSounds } from './structure-sounds.js';
 import { isContentsPage } from './dom-utils.js';
 
@@ -31,6 +32,10 @@ let scrollFrame = 0;
 let shown = null;
 // Most voices say which word they're at. Until one has, a phrase is highlighted whole.
 let wordsReported = false;
+// Voices can arrive a moment after the page does. Until then, or this long, there may yet be one.
+const VOICES_TIMEOUT_MS = 1500;
+let voicesSettled = false;
+let toldNoVoice = false;
 
 export function isMacFirefox() {
     const userAgent = window.navigator.userAgent;
@@ -38,12 +43,18 @@ export function isMacFirefox() {
 }
 
 export function initSpeechPlayer(onStateChange) {
-    // Firefox on macOS can pop or stall during speech (Mozilla bugs 2057741 and 2081197).
-    if (isMacFirefox()) return;
-    if (typeof window.SpeechSynthesisUtterance !== 'function' || !window.speechSynthesis) return;
-    engine = window.speechSynthesis;
     onChange = onStateChange;
-    engine.addEventListener('voiceschanged', () => refreshPage());
+    // Firefox on macOS can pop or stall during speech (Mozilla bugs 2057741 and 2081197). There, and
+    // without speech at all, pages are paced silently.
+    if (!isMacFirefox() && typeof window.SpeechSynthesisUtterance === 'function' && window.speechSynthesis) {
+        engine = window.speechSynthesis;
+        engine.addEventListener('voiceschanged', () => refreshPage());
+        setTimeout(() => {
+            voicesSettled = true;
+            if (page && !engine.getVoices().length) refreshPage();
+        }, VOICES_TIMEOUT_MS);
+    }
+    document.addEventListener('webbook:pacingchange', () => refreshPage());
     document.addEventListener('webbook:layoutchange', () => refreshPage());
     document.addEventListener('webbook:skippabilitychange', () => refreshPage());
     document.addEventListener('webbook:captionmodechange', () => refreshPage());
@@ -65,7 +76,7 @@ export function initSpeechPlayer(onStateChange) {
 
 export function startSpeechPage(autoplay) {
     const main = document.querySelector('main');
-    if (!engine || !main || !document.head.querySelector(SPEECH_PAGE_MARKER)) return;
+    if (!main || !document.head.querySelector(SPEECH_PAGE_MARKER)) return;
     page = {
         main, autoplay, leaving: false, hash: window.location.hash, pointer: null,
         language: speechPageLanguage(main), pieces: [], current: null, lastSpokenElement: null
@@ -108,13 +119,21 @@ function localVoiceFor(voices, lang) {
 
 function refreshPage() {
     if (!page || page.leaving) return;
-    const voices = engine.getVoices();
-    const hasPageVoice = localVoiceFor(voices, page.language);
+    const voices = engine?.getVoices() ?? [];
+    const pageVoice = localVoiceFor(voices, page.language);
+    const silent = silentPacingOn() || (!pageVoice && (!engine || voicesSettled || voices.length > 0));
+    const hasPageVoice = silent || pageVoice;
+    // The pieces and what plays them both change
+    const switching = silent !== page.silent || (silent && page.unit !== pacingUnit());
+    const resume = switching && speechPlaying();
+    if (resume) pauseSpeech();
+    page.silent = silent;
+    page.unit = pacingUnit();
     const captionMode = page.main.getAttribute('aria-hidden') === 'true';
     const previous = page.current;
-    const collected = hasPageVoice && !captionMode ? collectSpeechPieces(page.main, canPlay, mathText) : [];
+    const collected = hasPageVoice && !captionMode ? collectSpeechPieces(page.main, canPlay, silent ? silentMathText : mathText, silent ? page.unit : 'phrase') : [];
     const voicesByLanguage = new Map();
-    page.pieces = collected.filter(piece => {
+    page.pieces = silent ? collected : collected.filter(piece => {
         if (!voicesByLanguage.has(piece.lang)) voicesByLanguage.set(piece.lang, localVoiceFor(voices, piece.lang));
         return voicesByLanguage.get(piece.lang) !== null;
     });
@@ -125,12 +144,13 @@ function refreshPage() {
             && piece.ranges.every((range, i) => sameRange(range, previous.ranges[i])));
         if (replacement) {
             page.current = replacement;
+            if (resume && !captionMode) speakPiece(replacement);
         } else {
             const wasSpeaking = speechPlaying();
             pauseSpeech();
             clearNarrationHighlight();
             page.current = captionMode ? previous : pieceAtPoint(start.startContainer, start.startOffset);
-            if (wasSpeaking && page.current && !captionMode) speakPiece(page.current);
+            if ((wasSpeaking || resume) && page.current && !captionMode) speakPiece(page.current);
         }
     }
 
@@ -138,7 +158,7 @@ function refreshPage() {
         if (!element.matches('a[href], button, input, select, textarea, [tabindex]')) element.setAttribute('tabindex', '-1');
     }
     onChange();
-    if (page.autoplay && (captionMode || voices.length)) {
+    if (page.autoplay && (captionMode || voices.length || silent)) {
         const arriving = page;
         // In-place navigation places the reader after initializing the page's player.
         queueMicrotask(() => {
@@ -276,7 +296,7 @@ export function highlightCurrentSpeechPiece() {
 // offset: where the voice is in the phrase's text
 function showPart(piece, offset) {
     let ranges = piece.ranges;
-    if (piece.parts && wordsReported) ranges = (piece.parts.findLast(part => part.start <= offset) ?? piece.parts[0]).ranges;
+    if (piece.parts && (wordsReported || page.silent)) ranges = (piece.parts.findLast(part => part.start <= offset) ?? piece.parts[0]).ranges;
     // Reading on after an equation: not the equation again
     else if (piece.parts && offset) ranges = piece.parts.filter(part => part.start >= offset - 1).flatMap(part => part.ranges);
     if (!ranges.length) ranges = piece.ranges;
@@ -318,15 +338,15 @@ export function playSpeechAfter(target) {
 }
 
 export function canSpeak(lang) {
-    return Boolean(engine && localVoiceFor(engine.getVoices(), lang));
+    return Boolean(!silentPacingOn() && engine && localVoiceFor(engine.getVoices(), lang));
 }
 
 // Something said on request, apart from reading the page (explorer.js). Reading is paused first.
 let aside = null;
 export function speakAside(text, lang, onEnd) {
     stopAside();
-    const voice = engine && localVoiceFor(engine.getVoices(), lang);
-    if (!voice || !text) return false;
+    if (!canSpeak(lang) || !text) return false;
+    const voice = localVoiceFor(engine.getVoices(), lang);
     const next = aside = new window.SpeechSynthesisUtterance(text);
     next.lang = lang;
     next.voice = voice;
@@ -374,8 +394,9 @@ function speechRate() {
 }
 
 function speakPiece(piece, { structureSounds = true, text = piece.text } = {}) {
-    const voice = localVoiceFor(engine.getVoices(), piece.lang);
-    if (!voice) {
+    const { silent } = page;
+    const voice = silent ? null : localVoiceFor(engine.getVoices(), piece.lang);
+    if (!voice && !silent) {
         pauseSpeech();
         refreshPage();
         announceReaderAction('A local voice for this text is unavailable.');
@@ -387,7 +408,8 @@ function speakPiece(piece, { structureSounds = true, text = piece.text } = {}) {
     clearTransition();
     // Interrupt our current phrase when seeking. Idle starts can go straight to speak().
     if (utterance) clearUtterance({ cancel: true });
-    const cue = structureSounds && playSpeechStructureSounds(page.lastSpokenElement, piece.element);
+    if (silent) sayWhySilent();
+    const cue = structureSounds && !silent && playSpeechStructureSounds(page.lastSpokenElement, piece.element);
     if (cue) {
         waitForTransition(() => speakPiece(page.current, { structureSounds: false }), cue);
         highlightCurrentSpeechPiece();
@@ -395,16 +417,16 @@ function speakPiece(piece, { structureSounds = true, text = piece.text } = {}) {
         return true;
     }
     try {
-        const next = new window.SpeechSynthesisUtterance(text);
+        const next = silent ? new SilentUtterance(text) : new window.SpeechSynthesisUtterance(text);
         next.lang = piece.lang;
-        next.voice = voice;
+        if (!silent) next.voice = voice;
         next.rate = speechRate();
         next.onstart = () => watchCompletion(next, 0);
         let lastBoundary = 0;
         const offset = piece.text.length - text.length;
         next.onboundary = e => {
             if (utterance === next) {
-                wordsReported = true;
+                if (!silent) wordsReported = true;
                 showPart(piece, offset + e.charIndex);
             }
             if (e.charIndex > lastBoundary) {
@@ -420,11 +442,18 @@ function speakPiece(piece, { structureSounds = true, text = piece.text } = {}) {
         next.onerror = () => {
             if (utterance === next) speechFailed();
         };
+        next.onprogress = done => {
+            if (utterance === next) keepPlaceInView(piece.ranges, done);
+        };
         utterance = next;
         page.lastSpokenElement = piece.element;
         shown = null;
         showPart(piece, offset);
         onChange();
+        if (silent) {
+            next.start((piece.parts ?? []).map(part => part.start - offset).filter(start => start > 0));
+            return true;
+        }
         watchUtterance(next, START_TIMEOUT_MS);
         const wait = canceledAt + AFTER_CANCEL_MS - performance.now();
         if (wait > 0) {
@@ -442,10 +471,24 @@ function speakPiece(piece, { structureSounds = true, text = piece.text } = {}) {
     }
 }
 
+// Once, so silence doesn't look like a fault. Nothing to explain when the reader chose it.
+function sayWhySilent() {
+    if (toldNoVoice || silentPacingOn()) return;
+    toldNoVoice = true;
+    announceReaderAction(`${isMacFirefox() ? 'Read aloud has no sound in Firefox on Mac.' : 'This device has no voice for this book’s language.'} Highlighting only.`);
+}
+
+// Without sound, an equation gets time by its symbols, not by its words: "script cap n is a member
+// of" is quicker to see than to say. Only pacingTime reads this, so a symbol is two letters' worth.
+function silentMathText(math) {
+    const symbols = Array.from(math.querySelectorAll('mi, mn, mo, mtext, ms'), element => element.textContent.trim()).filter(Boolean);
+    return symbols.map(text => text.length > 2 ? text : 'xx').join('');
+}
+
 function continueAfterPhrase() {
     const following = followingPiece();
     if (!following) {
-        const cue = playSpeechStructureSounds(page.lastSpokenElement, null);
+        const cue = !page.silent && playSpeechStructureSounds(page.lastSpokenElement, null);
         if (cue) waitForTransition(finishPage, cue);
         else finishPage();
         return;
@@ -502,8 +545,10 @@ function watchUtterance(next, timeout) {
 function clearUtterance({ cancel = false } = {}) {
     clearTimeout(speechTimer);
     clearTimeout(pendingSpeak);
+    const { silent } = utterance ?? {};
+    if (silent) utterance.stop();
     utterance = null;
-    if (cancel) {
+    if (cancel && !silent) {
         engine.cancel();
         canceledAt = performance.now();
     }

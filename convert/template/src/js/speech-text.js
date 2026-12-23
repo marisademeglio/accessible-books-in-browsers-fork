@@ -19,8 +19,9 @@ export function speechPageLanguage(main) {
     return languageTag(main?.getAttribute('lang'), fallback);
 }
 
-// mathText(math, lang) gives the words for an equation, or null to leave it out
-export function collectSpeechPieces(main, canRead = () => true, mathText = () => null) {
+// mathText(math, lang) gives the words for an equation, or null to leave it out. unit is how much a
+// piece holds: a phrase, or without sound (silent-pacing.js) a sentence or a paragraph.
+export function collectSpeechPieces(main, canRead = () => true, mathText = () => null, unit = 'phrase') {
     if (!main) return [];
     const doc = main.ownerDocument;
     const pieces = [];
@@ -58,14 +59,16 @@ export function collectSpeechPieces(main, canRead = () => true, mathText = () =>
         if (text.trim()) {
             // Source indentation and soft wraps do not mark sentence endings in rendered text.
             const unwrapped = text.replace(/\s/gu, ' ');
-            const sentences = segmenter(lang, 'sentence')?.segment(unwrapped)
+            const sentences = unit === 'paragraph' ? [{ segment: unwrapped, index: 0 }] : segmenter(lang, 'sentence')?.segment(unwrapped)
                 ?? Array.from(unwrapped.matchAll(/[^.!?。！？]*[.!?。！？]+|[^.!?。！？]+$/gu),
                     match => ({ segment: match[0], index: match.index }));
             let firstChunk = 0;
             for (const { segment, index } of sentences) {
                 // An equation's own commas are pauses within it, not places to stop
                 const inMath = at => chunks.some(chunk => chunk.math && chunk.start <= at && at < chunk.end);
-                for (const [start, end] of splitSentence(segment, index, lang, segmenter, inMath)) {
+                const spans = unit === 'phrase' ? splitSentence(segment, index, lang, segmenter, inMath)
+                    : segment.trim() ? [[index + segment.length - segment.trimStart().length, index + segment.trimEnd().length]] : [];
+                for (const [start, end] of spans) {
                     while (chunks[firstChunk]?.end <= start) firstChunk++;
                     const ranges = rangesForText(doc, chunks, firstChunk, start, end);
                     if (ranges.length) {
@@ -75,7 +78,7 @@ export function collectSpeechPieces(main, canRead = () => true, mathText = () =>
                             .map(chunk => ({ math: chunk.node, end: text.slice(start, Math.min(end, chunk.end)).replace(/\s+/gu, ' ').length }));
                         if (maths.length) {
                             piece.maths = maths;
-                            const parts = partsAroundMath(doc, chunks, text, start, end);
+                            const parts = unit === 'phrase' ? partsAroundMath(doc, chunks, text, start, end) : [];
                             if (parts.length > 1) piece.parts = parts;
                         }
                         pieces.push(piece);

@@ -34,6 +34,7 @@ import { initCopyContent } from './copy-content.js';
 import { initImageViewer } from './image-viewer.js';
 import { initMathExplorer } from './math-explorer.js';
 import { initTableExplorer } from './table-explorer.js';
+import { initSilentPacing } from './silent-pacing.js';
 import { initResponsiveEquations } from './responsive-equations.js';
 import { initWhereAmI } from './where-am-i.js';
 import { initWritingMode } from './writing-mode.js';
@@ -68,6 +69,7 @@ export async function init() {
     initImageViewer();
     initMathExplorer();
     initTableExplorer();
+    initSilentPacing();
     initResponsiveEquations();
     initSettingsTransfer();
     initOfflineReading();

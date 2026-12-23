@@ -21,6 +21,8 @@ const KEYWORDS = {
     '#webbook-writing-mode': 'vertical horizontal japanese chinese columns direction',
     '#webbook-text-spacing': 'line height spacing length width column',
     '#webbook-rate': 'speed playback faster slower narration',
+    '#webbook-silent-pacing-toggle': 'silent quiet mute pace pacing deaf no voice highlight only speech',
+    '#webbook-pacing-unit-options': 'silent pace pacing granularity phrase sentence paragraph',
     '#webbook-caption-mode-toggle': 'captions subtitles phrase large',
     '#webbook-skip-settings': 'skip exclude narration page numbers notes sidebars',
     '#webbook-structure-sounds': 'sounds earcons tones audio cues',

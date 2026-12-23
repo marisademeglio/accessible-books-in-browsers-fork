@@ -7,6 +7,7 @@ import { initMediaSessionControls } from '../src/js/media-session.js';
 import { initPlayer, startPlayerForPage } from '../src/js/player.js';
 import { initReaderActionStatus, runAction } from '../src/js/reader-actions.js';
 import { resetSpeechPage } from '../src/js/speech-player.js';
+import { pacingTime } from '../src/js/silent-pacing.js';
 import { initSpeechPlayer as initSpeechForBrowser } from '../src/js/speech-player.js?browser-availability';
 
 const en = { lang: 'en-US', name: 'Local English', localService: true };
@@ -293,11 +294,15 @@ test('read-aloud plays the enabled structure sounds once per transition and canc
 test('controls respond to late local voices and never use the remote default or a mismatched voice', () => {
     const player = setup({ voices: [], page: { main: '<p>English.</p><p lang="fr">Bonjour.</p><p lang="de">Hallo.</p><p>End.</p>' } });
     assert.equal(controls().hidden, true);
+    // Only a remote voice for the page: it's paced silently, until a local one arrives
     player.setVoices([remote, fr]);
-    assert.equal(controls().hidden, true);
-    player.setVoices([remote, en, fr]);
     assert.equal(controls().hidden, false);
     play().click();
+    assert.equal(player.spoken.length, 0);
+    assert.deepEqual(highlight(), ['English.']);
+    assert.match($('#webbook-action-notice').textContent, /no voice for this book’s language\. Highlighting only\./);
+    player.setVoices([remote, en, fr]);
+    assert.equal(player.last().text, 'English.');
     assert.equal(player.last().voice, en);
     player.last().onend();
     assert.equal(player.last().voice, fr);
@@ -514,4 +519,41 @@ test('recorded narration keeps its audio and timeline, and older conversions sta
     setup({ page: { marked: false } });
     assert.equal(controls().hidden, true);
     assert.equal(runAction('play-pause'), false);
+});
+
+test('without sound, the highlight moves at a reading pace, by the chosen unit, and pauses', t => {
+    t.mock.timers.enable({ apis: ['setTimeout', 'setInterval'] });
+    const player = setup({ page: { main: '<p>One, two. Three four.</p><p>Five.</p>' } });
+    localStorage.setItem('webbook-silent-pacing', 'true');
+    const change = () => document.dispatchEvent(new window.Event('webbook:pacingchange'));
+    change();
+    play().click();
+    assert.deepEqual(highlight(), ['One,']);
+    t.mock.timers.tick(500);
+    assert.deepEqual(highlight(), ['two.']);
+    play().click();
+    t.mock.timers.tick(5000);
+    assert.deepEqual(highlight(), ['two.']);
+    localStorage.setItem('webbook-pacing-unit', 'sentence');
+    change();
+    play().click();
+    assert.deepEqual(highlight(), ['One, two.']);
+    localStorage.setItem('webbook-pacing-unit', 'paragraph');
+    change();
+    assert.deepEqual(highlight(), ['One, two. Three four.']);
+    t.mock.timers.tick(5000);
+    assert.equal(player.spoken.length, 0);
+    localStorage.removeItem('webbook-silent-pacing');
+    change();
+    play().click();
+    assert.equal(player.spoken.length > 0, true);
+    play().click();
+});
+
+test('pacing follows the length of the text, in any script', () => {
+    assert.ok(pacingTime('A much longer phrase than that') > 2 * pacingTime('A phrase'));
+    assert.equal(pacingTime('本を読む'), 800);
+    // Vowel signs belong to their letters
+    assert.equal(pacingTime('কি'), pacingTime('ক'));
+    assert.ok(pacingTime('Done. ') > pacingTime('Done'));
 });

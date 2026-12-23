@@ -157,7 +157,21 @@ function sideGutter() {
     return 16;
 }
 
+// Silent pacing through a paragraph taller than the window: on by a windowful when the place it has
+// reached (done: 0 to 1) gets to the bottom
+export function keepPlaceInView(ranges, done) {
+    const rect = rangeBounds(ranges), viewport = readingViewport();
+    if (!rect || readingLength(rect) <= viewport.bottom - viewport.top) return;
+    const place = readingStart(rect) + readingLength(rect) * done;
+    if (place > viewport.bottom - 60 && readingEnd(rect) > viewport.bottom) scrollToReading(readingScroll() + place - viewport.top - 60);
+}
+
 function scrollIntoReadingViewport(rect, viewport) {
+    // Too tall to center: from its first line
+    if (readingLength(rect) > viewport.bottom - viewport.top) {
+        scrollToReading(readingScroll() + readingStart(rect) - viewport.top - 16);
+        return;
+    }
     const elementCenter = readingScroll() + readingStart(rect) + (readingLength(rect) / 2);
     const viewportCenter = viewport.top + ((viewport.bottom - viewport.top) / 2);
     scrollToReading(elementCenter - viewportCenter);

@@ -346,7 +346,7 @@ function updateSpeechNotice(hasAudioSource) {
     const notice = document.createElement('p');
     notice.id = 'webbook-speech-notice';
     // Why: speech popped and stopped unexpectedly in Firefox on macOS
-    notice.textContent = 'Read aloud isn’t available in Firefox on Mac. Use Safari or Chrome.';
+    notice.textContent = 'Read aloud has no sound in Firefox on Mac: Play only moves the highlight. To hear it, use Safari or Chrome.';
     body.prepend(notice);
 }
 
