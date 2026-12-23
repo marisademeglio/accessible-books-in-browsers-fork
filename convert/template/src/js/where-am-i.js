@@ -64,7 +64,7 @@ function createButton() {
     else toolbar.append(button);
 }
 
-// While an equation is explored, the question is about the equation, and its explorer answers
+// While an equation or a table is explored, the question is about that, and its explorer answers
 function answer(context) {
     const explorer = playbackControl();
     if (explorer) explorer.whereAmI();

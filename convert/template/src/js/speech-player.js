@@ -290,11 +290,25 @@ export function currentSpeechMath() {
     return page?.current?.maths?.map(({ math }) => math) ?? [];
 }
 
-// Reading on from just after an equation, in the middle of a sentence or not
-export function playSpeechAfter(math) {
+export function currentSpeechElement() {
+    return page?.current?.element ?? null;
+}
+
+// Reading on from just after a table, or an equation, in the middle of a sentence or not
+export function playSpeechAfter(target) {
     if (!speechAvailable() || page.leaving) return false;
+    const math = target;
     const piece = page.pieces.findLast(piece => piece.maths?.some(entry => entry.math === math));
-    if (!piece) return false;
+    if (!piece) {
+        // The last phrase in it or before it, and on from there
+        const before = page.pieces.findLast(({ ranges: [range] }) => target.contains(range.startContainer)
+            || range.comparePoint(target, 0) === 1);
+        if (!before) return speakPiece(page.pieces[0]);
+        page.current = before;
+        page.lastSpokenElement = before.element;
+        continueAfterPhrase();
+        return true;
+    }
     const rest = piece.text.slice(piece.maths.find(entry => entry.math === math).end).replace(/^[\s\p{P}]+/u, '');
     if (rest) return speakPiece(piece, { structureSounds: false, text: rest });
     page.current = piece;
@@ -307,12 +321,12 @@ export function canSpeak(lang) {
     return Boolean(engine && localVoiceFor(engine.getVoices(), lang));
 }
 
-// Something said on request, apart from reading the page (math-explorer.js). Reading is paused first.
+// Something said on request, apart from reading the page (explorer.js). Reading is paused first.
 let aside = null;
 export function speakAside(text, lang, onEnd) {
     stopAside();
     const voice = engine && localVoiceFor(engine.getVoices(), lang);
-    if (!voice || !text) return;
+    if (!voice || !text) return false;
     const next = aside = new window.SpeechSynthesisUtterance(text);
     next.lang = lang;
     next.voice = voice;
@@ -325,6 +339,7 @@ export function speakAside(text, lang, onEnd) {
     pendingSpeak = setTimeout(() => {
         if (aside === next) engine.speak(next);
     }, Math.max(0, canceledAt + AFTER_CANCEL_MS - performance.now()));
+    return true;
 }
 
 export function stopAside() {
@@ -335,7 +350,7 @@ export function stopAside() {
     canceledAt = performance.now();
 }
 
-// While an equation is explored, Play and Pause (toolbar, shortcut, media keys), the previous and
+// While an equation or a table is explored, Play and Pause (toolbar, shortcut, media keys), the previous and
 // next phrase and Where am I? work on it rather than the page:
 // { playing(), toggle(), step(delta), whereAmI() }, or null
 let control = null;

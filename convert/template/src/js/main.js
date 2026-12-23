@@ -33,6 +33,7 @@ import { initSettingsTransfer } from './settings-transfer.js';
 import { initCopyContent } from './copy-content.js';
 import { initImageViewer } from './image-viewer.js';
 import { initMathExplorer } from './math-explorer.js';
+import { initTableExplorer } from './table-explorer.js';
 import { initResponsiveEquations } from './responsive-equations.js';
 import { initWhereAmI } from './where-am-i.js';
 import { initWritingMode } from './writing-mode.js';
@@ -66,6 +67,7 @@ export async function init() {
     initCopyContent();
     initImageViewer();
     initMathExplorer();
+    initTableExplorer();
     initResponsiveEquations();
     initSettingsTransfer();
     initOfflineReading();

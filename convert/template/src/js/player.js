@@ -507,6 +507,19 @@ function stepPhraseOnPage(delta) {
     return true;
 }
 
+// On from the first phrase after an element, or to the end when there's none
+export function playNarrationAfter(target) {
+    if (!audio) return;
+    const cues = pageCues();
+    const next = cues.find(cue => {
+        const elm = elmForCue(cue);
+        return elm && !target.contains(elm) && Boolean(target.compareDocumentPosition(elm) & Node.DOCUMENT_POSITION_FOLLOWING) && canPlay(elm);
+    });
+    if (next) seekToCue(next);
+    else if (cues.length) audio.currentTime = cues.at(-1).endTime;
+    audio.play().catch(() => {});
+}
+
 function seekToCue(cue) {
     cancelSkipPreroll(audio);
     audio.currentTime = cue.startTime;

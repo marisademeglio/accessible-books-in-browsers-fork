@@ -1,5 +1,5 @@
-/* Exploring an equation (math-explorer.js). The button shares the place of "Leave equation". */
-#webbook-explore-equation {
+/* Exploring an equation or a table (explorer.js). Their buttons share the place of "Leave table". */
+.webbook-explore {
     background: var(--webbook-chrome-bg);
     color: var(--webbook-chrome-fg);
     border: 2px solid var(--webbook-chrome-fg);
@@ -12,11 +12,12 @@
     white-space: nowrap;
     box-shadow: 0 2px 8px rgb(0 0 0 / 40%);
 }
-#webbook-explore-equation[hidden],
-#webbook-math-explorer[hidden] {
+.webbook-explore[hidden],
+#webbook-explorer[hidden],
+#webbook-explorer button[hidden] {
     display: none;
 }
-#webbook-math-explorer {
+#webbook-explorer {
     position: fixed;
     /* above the bottom toolbar, like the button */
     bottom: calc(var(--webbook-toolbar-height, 8.5rem) + .75rem);
@@ -34,20 +35,20 @@
     border-radius: .75rem;
     box-shadow: 0 2px 8px rgb(0 0 0 / 40%);
 }
-#webbook-math-explorer h2 {
+#webbook-explorer h2 {
     margin: 0 .5rem .25rem;
     font-size: var(--size-step-0);
     font-weight: 700;
     color: inherit;
 }
-.webbook-math-explorer-words {
+.webbook-explorer-words {
     margin: .25rem .5rem;
     max-height: 7em;
     overflow-y: auto;
     font-size: var(--size-step-0);
     line-height: 1.4;
 }
-.webbook-math-explorer-moves {
+.webbook-explorer-moves {
     display: flex;
     flex-wrap: wrap;
     gap: .5rem;
@@ -66,11 +67,11 @@
     }
     button:disabled { opacity: .5; cursor: default; }
 }
-#webbook-math-explorer :focus-visible {
+#webbook-explorer :focus-visible {
     outline: 3px solid currentColor;
     outline-offset: 1px;
 }
-main [data-webbook-math-part] {
+main [data-webbook-explored] {
     outline: 2px solid var(--webbook-focus-color);
     outline-offset: 2px;
 }
