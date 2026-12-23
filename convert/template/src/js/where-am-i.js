@@ -12,6 +12,7 @@ import { currentCaptionElement } from './caption-mode.js';
 import { pausedForSound } from './structure-sounds.js';
 import { registerAction, announceReaderAction } from './reader-actions.js';
 import { pageAudio } from './dom-utils.js';
+import { playbackControl } from './speech-player.js';
 
 const BUTTON_ID = 'webbook-where-am-i';
 // What had focus and the selection when the button was pressed, before pressing it moved focus
@@ -35,7 +36,7 @@ export function initWhereAmI() {
         group: 'Navigation',
         // Its answer for an open panel is the panel, so it runs there, on a modified key
         inPanels: true,
-        run: () => announceReaderAction(whereAmI()),
+        run: () => answer(),
     });
     createButton();
     // Remembered context belongs to the page it was taken on
@@ -56,11 +57,18 @@ function createButton() {
     button.addEventListener('click', () => {
         const recent = snapshot && performance.now() - snapshot.time < SNAPSHOT_MS ? snapshot : null;
         snapshot = null;
-        announceReaderAction(whereAmI(recent ?? undefined));
+        answer(recent ?? undefined);
     });
     const search = toolbar.querySelector('button[popovertarget="webbook-search"]');
     if (search) search.before(button);
     else toolbar.append(button);
+}
+
+// While an equation is explored, the question is about the equation, and its explorer answers
+function answer(context) {
+    const explorer = playbackControl();
+    if (explorer) explorer.whereAmI();
+    else announceReaderAction(whereAmI(context));
 }
 
 function takeSnapshot() {

@@ -19,11 +19,10 @@ const MOVES = [
     { command: 'ZoomOut', text: 'Out', label: 'Out to the larger part', key: 'ArrowUp' },
     { command: 'MovePrevious', text: 'Previous', label: 'Previous part', key: 'ArrowLeft' },
     { command: 'MoveNext', text: 'Next', label: 'Next part', key: 'ArrowRight' },
-    { command: 'ZoomIn', text: 'In', label: 'In to a smaller part', key: 'ArrowDown' },
-    { command: 'WhereAmI', text: 'Where am I?', label: 'Where am I? in the equation' }
+    { command: 'ZoomIn', text: 'In', label: 'In to a smaller part', key: 'ArrowDown' }
 ];
 const KEYS = new Map([
-    ...MOVES.filter(move => move.key).map(move => [move.key, move.command]),
+    ...MOVES.map(move => [move.key, move.command]),
     ['Home', 'MoveStart'], ['End', 'MoveEnd'], ['Backspace', 'MoveLastLocation']
 ]);
 
@@ -35,8 +34,9 @@ let offered = null;
 let lingering;
 let panel = null;
 let title = null;
-let part = null;
 let words = null;
+// The part's words. The panel shows an answer to Where am I? in their place until the next move or Play.
+let partWords = '';
 let playButton = null;
 // Whether the part's words are being spoken
 let speaking = false;
@@ -85,7 +85,7 @@ function equationToExplore() {
     }) ?? null;
 }
 
-// "Equation 1.4", from the book's own number for it, or just "Equation"
+// "equation 1.4", from the book's own number for it, or just "equation"
 function nameOf(math) {
     const number = math.closest('.webbook-equation')?.querySelector('.webbook-equation-number')?.textContent.trim().replace(/^\((.*)\)$/, '$1');
     return number ? `equation ${number}` : 'equation';
@@ -145,41 +145,35 @@ function buildPanel() {
     panel.className = 'webbook';
     panel.dataset.webbookReader = '';
     panel.hidden = true;
-    // Focus and the arrow keys come here, so a screen reader passes them on
     title = document.createElement('h2');
     title.id = 'webbook-math-explorer-title';
-    part = document.createElement('div');
-    part.className = 'webbook-math-explorer-part';
-    part.tabIndex = 0;
-    part.setAttribute('role', 'application');
     words = document.createElement('p');
-    part.append(words);
+    words.className = 'webbook-math-explorer-words';
     playButton = button('Play', 'Play this part', () => togglePart());
     const moves = document.createElement('div');
     moves.className = 'webbook-math-explorer-moves';
     moves.setAttribute('role', 'group');
     moves.setAttribute('aria-label', 'Move in the equation');
-    moves.append(playButton, ...MOVES.map(({ command, text, label }) => button(text, label, () => move(command))));
+    moves.append(playButton, ...MOVES.map(({ command, text, label }) => button(text, label, () => move(command))),
+        button('Where am I?', null, () => whereInEquation()));
     const others = document.createElement('div');
     others.className = 'webbook-math-explorer-moves';
     otherEquations = [button('Previous equation', null, () => exploreAnother(-1)), button('Next equation', null, () => exploreAnother(1))];
     others.append(...otherEquations, button('Done', null, () => close()));
     panel.setAttribute('aria-labelledby', title.id);
-    panel.append(title, part, moves, others);
+    panel.append(title, words, moves, others);
     panel.addEventListener('keydown', handleKey);
     document.body.append(panel);
 }
 
 function handleKey(event) {
     if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
-    const onPart = event.target === part;
-    const playKey = onPart && event.key === ' ';
-    const command = KEYS.get(event.key) ?? (onPart && event.key === 'Enter' ? 'WhereAmI' : null);
-    if (!command && !playKey && event.key !== 'Escape') return;
+    // Play or pause, Where am I? and the rest are the reader's own shortcuts
+    const command = KEYS.get(event.key);
+    if (!command && event.key !== 'Escape') return;
     event.preventDefault();
     event.stopPropagation();
     if (command) move(command);
-    else if (playKey) togglePart();
     else close();
 }
 
@@ -194,7 +188,7 @@ async function explore(math = equationToExplore()) {
     const exploration = current = { ...started, math };
     pauseSpeech();
     stopPart();
-    setPlaybackControl({ playing: () => speaking, toggle: togglePart });
+    setPlaybackControl({ playing: () => speaking, toggle: togglePart, whereAmI: whereInEquation });
     let text;
     try {
         text = await startExploring(math);
@@ -217,13 +211,11 @@ async function explore(math = equationToExplore()) {
     otherEquations[0].disabled = index <= 0;
     otherEquations[1].disabled = index >= all.length - 1;
     update();
-    const name = nameOf(math);
-    title.textContent = `Explore ${name}`;
-    part.setAttribute('aria-label', `${name[0].toUpperCase()}${name.slice(1)}. Use the arrow keys to explore, Space to play or pause, Escape to finish.`);
+    title.textContent = `Explore ${nameOf(math)}`;
     show(text, [math]);
     speakAside(title.textContent, languageOfMath(math));
     if (opening || document.activeElement === document.body || document.activeElement?.disabled) {
-        part.focus({ preventScroll: true });
+        playButton.focus({ preventScroll: true });
     }
 }
 
@@ -245,9 +237,34 @@ function move(command) {
     playPart();
 }
 
+// The answer for the equation, in place of the reader's own for the page
+function whereInEquation() {
+    if (!current || !panel || panel.hidden) return;
+    let answer;
+    try { answer = moveInMath('WhereAmI').text; }
+    catch (error) {
+        console.warn('Could not say where this is in the equation.', error);
+        return;
+    }
+    say(answer);
+}
+
 function playPart() {
+    say(partWords);
+}
+
+function setWords(text) {
+    words.textContent = text;
+    words.scrollTop = 0;
+    // Reachable by keyboard when it's long enough to scroll
+    if (words.scrollHeight > words.clientHeight) words.tabIndex = 0;
+    else words.removeAttribute('tabindex');
+}
+
+function say(text) {
+    setWords(text);
     speaking = true;
-    speakAside(words.textContent, languageOfMath(current.math), () => {
+    speakAside(text, languageOfMath(current.math), () => {
         speaking = false;
         showPlaying();
     });
@@ -275,7 +292,8 @@ function showPlaying() {
 }
 
 function show(text, elements) {
-    words.textContent = text;
+    partWords = text;
+    setWords(text);
     const ranges = elements.map(element => {
         const range = document.createRange();
         range.selectNode(element);

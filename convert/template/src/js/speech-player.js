@@ -336,7 +336,7 @@ export function stopAside() {
 }
 
 // While an equation is explored, Play and Pause (toolbar, shortcut, media keys) work on its speech
-// rather than the page's: { playing(), toggle() }, or null
+// rather than the page's, and so does Where am I?: { playing(), toggle(), whereAmI() }, or null
 let control = null;
 export function playbackControl() {
     return control;
