@@ -65,3 +65,9 @@ test('long utterances split at clauses, then words, with a Unicode-safe fallback
         assert.equal(piece.ranges[0].toString(), piece.text);
     }
 });
+
+test('a table is read inside the box that scrolls it', () => {
+    const content = pieces(`<html lang="en"><main><p>Before.</p><div class="webbook-table-scroll" role="region" tabindex="0" data-webbook-reader>
+        <table><caption>Results</caption><tr><th>Name</th><th>Size</th></tr><tr><td>One</td><td>12.5</td></tr></table></div><p>After.</p></main></html>`);
+    assert.deepEqual(content.map(piece => piece.text), ['Before.', 'Results', 'Name', 'Size', 'One', '12.5', 'After.']);
+});

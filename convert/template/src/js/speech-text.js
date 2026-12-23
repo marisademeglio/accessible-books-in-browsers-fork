@@ -4,6 +4,8 @@ const BLOCK = 'address, article, aside, blockquote, caption, dd, div, dl, dt, fi
 const EXCLUDED = '.webbook, [data-webbook-reader], [hidden], [aria-hidden="true" i], audio, img, math, picture, rp, rt, script, style, svg, template, video';
 // The reader's own boxes around a display equation (copy-content.js, and the converter's scrolling one)
 const EQUATION_BOX = '[data-webbook-copy-unit], .webbook-copy-source, .webbook-equation-scroll';
+// The box the converter puts a table in, so a wide one scrolls sideways: the table is the book's
+const TABLE_BOX = '.webbook-table-scroll:not([hidden], [aria-hidden="true" i])';
 const MAX_UTTERANCE_LENGTH = 200;
 
 function languageTag(value, fallback) {
@@ -90,7 +92,7 @@ export function collectSpeechPieces(main, canRead = () => true, mathText = () =>
             && !element.matches('[hidden], [aria-hidden="true" i]') && appendMath(element)) return;
         const holdsSpokenMath = element.matches(EQUATION_BOX) && !element.matches('[hidden], [aria-hidden="true" i]')
             && Array.from(element.querySelectorAll('math')).some(math => mathText(math, languageTag(math.closest('[lang]')?.getAttribute('lang'), lang)));
-        if ((element.matches(EXCLUDED) && !holdsSpokenMath) || element.matches('[data-webbook-copy-control]') || !canRead(element)) {
+        if ((element.matches(EXCLUDED) && !holdsSpokenMath && !element.matches(TABLE_BOX)) || element.matches('[data-webbook-copy-control]') || !canRead(element)) {
             if (element.matches('img, math, picture, svg')) append(' ', null);
             group++;
             return;
