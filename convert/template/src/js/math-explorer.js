@@ -15,16 +15,14 @@ import { showShortcutHint } from './keyboard-shortcuts.js';
 
 const BLOCK = 'p, li, dd, dt, td, th, figcaption, caption, blockquote, h1, h2, h3, h4, h5, h6, .webbook-equation, div, main';
 // Each button's text starts its accessible name, for voice control
+// Their keys can be changed, like the reader's other shortcuts. The keys for the previous and next
+// phrase move between parts too.
 const MOVES = [
-    { command: 'ZoomOut', text: 'Out', label: 'Out to the larger part', key: 'ArrowUp' },
-    { command: 'MovePrevious', text: 'Previous', label: 'Previous part', key: 'ArrowLeft' },
-    { command: 'MoveNext', text: 'Next', label: 'Next part', key: 'ArrowRight' },
-    { command: 'ZoomIn', text: 'In', label: 'In to a smaller part', key: 'ArrowDown' }
+    { id: 'math-out', command: 'ZoomOut', text: 'Out', label: 'Out to the larger part', action: 'Equation: out to the larger part', code: 'ArrowUp' },
+    { id: 'math-previous', command: 'MovePrevious', text: 'Previous', label: 'Previous part', action: 'Equation: previous part', code: 'ArrowLeft' },
+    { id: 'math-next', command: 'MoveNext', text: 'Next', label: 'Next part', action: 'Equation: next part', code: 'ArrowRight' },
+    { id: 'math-in', command: 'ZoomIn', text: 'In', label: 'In to a smaller part', action: 'Equation: in to a smaller part', code: 'ArrowDown' }
 ];
-const KEYS = new Map([
-    ...MOVES.map(move => [move.key, move.command]),
-    ['Home', 'MoveStart'], ['End', 'MoveEnd'], ['Backspace', 'MoveLastLocation']
-]);
 
 // A short equation is over before there's time to press the button, so it stays a little longer
 const LINGER_MS = 8000;
@@ -49,6 +47,10 @@ export function initMathExplorer() {
         // M for math: free in the screen readers' and browsers' Alt+Shift letters used here
         defaultKeys: [{ code: 'KeyM', alt: true, shift: true }],
         run: () => explore(), isAvailable: () => !current && Boolean(equationToExplore()) });
+    for (const { id, action, code, command } of MOVES) {
+        registerAction({ id, label: action, group: 'Narration', defaultKeys: [{ code }], run: () => move(command), isAvailable: focusInPanel });
+    }
+    document.addEventListener('keydown', closeOnEscape, { capture: true });
     for (const type of ['webbook:speechstatechange', 'webbook:narrationpositionchange', 'webbook:pagechange',
         'webbook:captionmodechange', 'webbook:skippabilitychange']) document.addEventListener(type, update);
     // The page is about to be replaced
@@ -163,19 +165,21 @@ function buildPanel() {
     others.append(...otherEquations, button('Done', null, () => close()));
     panel.setAttribute('aria-labelledby', title.id);
     panel.append(title, words, moves, others);
-    panel.addEventListener('keydown', handleKey);
     document.body.append(panel);
 }
 
-function handleKey(event) {
-    if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
-    // Play or pause, Where am I? and the rest are the reader's own shortcuts
-    const command = KEYS.get(event.key);
-    if (!command && event.key !== 'Escape') return;
+// Focus on the page itself keeps its own keys: the arrows scroll it. Safari leaves focus on the
+// body when a button is clicked.
+function focusInPanel() {
+    return Boolean(current && panel && !panel.hidden && (panel.contains(document.activeElement) || document.activeElement === document.body));
+}
+
+function closeOnEscape(event) {
+    if (event.key !== 'Escape' || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey || event.defaultPrevented) return;
+    if (!focusInPanel()) return;
     event.preventDefault();
     event.stopPropagation();
-    if (command) move(command);
-    else close();
+    close();
 }
 
 async function explore(math = equationToExplore()) {
@@ -189,7 +193,8 @@ async function explore(math = equationToExplore()) {
     const exploration = current = { ...started, math };
     pauseSpeech();
     stopPart();
-    setPlaybackControl({ playing: () => speaking, toggle: togglePart, whereAmI: whereInEquation });
+    setPlaybackControl({ playing: () => speaking, toggle: togglePart, whereAmI: whereInEquation,
+        step: delta => move(delta < 0 ? 'MovePrevious' : 'MoveNext') });
     let text;
     try {
         text = await startExploring(math);
@@ -227,7 +232,7 @@ function exploreAnother(delta) {
 }
 
 function move(command) {
-    if (!current) return;
+    if (!current || !panel || panel.hidden) return; // Hidden while the engine loads
     let result;
     try { result = moveInMath(command); }
     catch (error) {

@@ -335,8 +335,9 @@ export function stopAside() {
     canceledAt = performance.now();
 }
 
-// While an equation is explored, Play and Pause (toolbar, shortcut, media keys) work on its speech
-// rather than the page's, and so does Where am I?: { playing(), toggle(), whereAmI() }, or null
+// While an equation is explored, Play and Pause (toolbar, shortcut, media keys), the previous and
+// next phrase and Where am I? work on it rather than the page:
+// { playing(), toggle(), step(delta), whereAmI() }, or null
 let control = null;
 export function playbackControl() {
     return control;

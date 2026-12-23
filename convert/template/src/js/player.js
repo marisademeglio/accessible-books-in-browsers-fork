@@ -36,7 +36,10 @@ const ui = {};
 export function initPlayer() {
     keepHighlightInView();
     initSpeechPlayer(updateSpeechControls);
-    document.addEventListener('webbook:playbackcontrolchange', updatePlayPause);
+    document.addEventListener('webbook:playbackcontrolchange', () => {
+        updatePlayPause();
+        updatePhraseButtons();
+    });
     registerAction({ id: 'play-pause', label: 'Play or pause', group: 'Narration',
         defaultKeys: [{ code: 'Backslash' }], run: togglePlayback, isAvailable: () => Boolean(metadataTrack) || speechAvailable() });
     for (const [id, label, code, delta] of [
@@ -46,6 +49,7 @@ export function initPlayer() {
         registerAction({ id, label, group: 'Narration', defaultKeys: [{ code }],
             run: () => stepPhrase(delta),
             isAvailable: () => {
+                if (playbackControl()) return true;
                 if (speechAvailable()) return canStepSpeech(delta);
                 const cues = pageCues();
                 if (!cues.length) return canStepCaption(delta);
@@ -461,6 +465,10 @@ function pageCues() {
 }
 
 function updatePhraseButtons() {
+    if (playbackControl()) {
+        for (const button of [ui.previousPhraseBtn, ui.nextPhraseBtn]) if (button) button.disabled = false;
+        return;
+    }
     if (speechAvailable()) {
         if (ui.previousPhraseBtn) ui.previousPhraseBtn.disabled = !canStepSpeech(-1);
         if (ui.nextPhraseBtn) ui.nextPhraseBtn.disabled = !canStepSpeech(1);
@@ -660,6 +668,10 @@ let phraseStepper = null;
 
 // Phrase keys and caption arrows share navigation, including captions without narration.
 export function stepPhrase(delta) {
+    if (playbackControl()) {
+        playbackControl().step(delta);
+        return true;
+    }
     // Stepping moves the place narration starts from: an earlier selection no longer counts
     placeWhilePaused = null;
     if (speechAvailable()) return stepSpeech(delta);
