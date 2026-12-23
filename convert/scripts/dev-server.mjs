@@ -2,12 +2,13 @@
 // them again or writing to them.
 //
 // Two servers, on this computer only:
-//   the books      http://localhost:8080  demos/ and epubtest-books/
-//   the template   http://localhost:8081  a reader release built from template/, as an update channel
+//   the books      http://localhost:8710  demos/ and epubtest-books/
+//   the template   http://localhost:8711  a reader release built from template/, as an update channel
 //
 // The books ask daisy.org for reader updates. As each page is served, that address is changed to the
 // template's server. A change in template/ builds a new release: reload the page to see it.
-// Other ports: npm run dev -- 9000 9001
+// Not 8080: a page that another local server sent from the same address can stay in the browser's
+// cache, with its old reader. Other ports: npm run dev -- 9000 9001
 import http from 'node:http';
 import fs from 'node:fs/promises';
 import { createReadStream, watch } from 'node:fs';
@@ -18,7 +19,7 @@ import { promisify } from 'node:util';
 import os from 'node:os';
 import path from 'node:path';
 
-const [booksPort = 8080, templatePort = 8081] = process.argv.slice(2).map(Number);
+const [booksPort = 8710, templatePort = 8711] = process.argv.slice(2).map(Number);
 if (![booksPort, templatePort].every(port => Number.isInteger(port) && port > 0 && port < 65536) || booksPort === templatePort) {
     console.error('Usage: npm run dev -- [port for the books] [port for the template]');
     process.exit(1);
