@@ -27,6 +27,10 @@ let pendingSpeak;
 let canceledAt = -Infinity;
 let transition = null;
 let scrollFrame = 0;
+// What's highlighted of the current phrase: all of it, or its words or an equation (see showPart)
+let shown = null;
+// Most voices say which word they're at. Until one has, a phrase is highlighted whole.
+let wordsReported = false;
 
 export function isMacFirefox() {
     const userAgent = window.navigator.userAgent;
@@ -266,7 +270,19 @@ export function stepSpeech(delta) {
 
 export function highlightCurrentSpeechPiece() {
     const piece = page?.current;
-    if (piece) highlightRanges(piece.ranges, piece.element);
+    if (piece) highlightRanges(shown?.piece === piece ? shown.ranges : piece.ranges, piece.element);
+}
+
+// offset: where the voice is in the phrase's text
+function showPart(piece, offset) {
+    let ranges = piece.ranges;
+    if (piece.parts && wordsReported) ranges = (piece.parts.findLast(part => part.start <= offset) ?? piece.parts[0]).ranges;
+    // Reading on after an equation: not the equation again
+    else if (piece.parts && offset) ranges = piece.parts.filter(part => part.start >= offset - 1).flatMap(part => part.ranges);
+    if (!ranges.length) ranges = piece.ranges;
+    if (shown?.piece === piece && shown.ranges === ranges) return;
+    shown = { piece, ranges };
+    highlightRanges(ranges, piece.element);
 }
 
 // The equations in the phrase being read, or where reading paused
@@ -293,7 +309,7 @@ export function canSpeak(lang) {
 
 // Something said on request, apart from reading the page (math-explorer.js). Reading is paused first.
 let aside = null;
-export function speakAside(text, lang) {
+export function speakAside(text, lang, onEnd) {
     stopAside();
     const voice = engine && localVoiceFor(engine.getVoices(), lang);
     if (!voice || !text) return;
@@ -301,7 +317,11 @@ export function speakAside(text, lang) {
     next.lang = lang;
     next.voice = voice;
     next.rate = speechRate();
-    next.onend = next.onerror = () => { if (aside === next) aside = null; };
+    next.onend = next.onerror = () => {
+        if (aside !== next) return;
+        aside = null;
+        onEnd?.();
+    };
     pendingSpeak = setTimeout(() => {
         if (aside === next) engine.speak(next);
     }, Math.max(0, canceledAt + AFTER_CANCEL_MS - performance.now()));
@@ -313,6 +333,22 @@ export function stopAside() {
     clearTimeout(pendingSpeak);
     engine.cancel();
     canceledAt = performance.now();
+}
+
+// While an equation is explored, Play and Pause (toolbar, shortcut, media keys) work on its speech
+// rather than the page's: { playing(), toggle() }, or null
+let control = null;
+export function playbackControl() {
+    return control;
+}
+
+export function setPlaybackControl(next) {
+    control = next;
+    playbackControlChanged();
+}
+
+export function playbackControlChanged() {
+    document.dispatchEvent(new CustomEvent('webbook:playbackcontrolchange'));
 }
 
 function speechRate() {
@@ -349,7 +385,12 @@ function speakPiece(piece, { structureSounds = true, text = piece.text } = {}) {
         next.rate = speechRate();
         next.onstart = () => watchCompletion(next, 0);
         let lastBoundary = 0;
+        const offset = piece.text.length - text.length;
         next.onboundary = e => {
+            if (utterance === next) {
+                wordsReported = true;
+                showPart(piece, offset + e.charIndex);
+            }
             if (e.charIndex > lastBoundary) {
                 lastBoundary = e.charIndex;
                 watchCompletion(next, lastBoundary);
@@ -365,7 +406,8 @@ function speakPiece(piece, { structureSounds = true, text = piece.text } = {}) {
         };
         utterance = next;
         page.lastSpokenElement = piece.element;
-        highlightRanges(piece.ranges, piece.element);
+        shown = null;
+        showPart(piece, offset);
         onChange();
         watchUtterance(next, START_TIMEOUT_MS);
         const wait = canceledAt + AFTER_CANCEL_MS - performance.now();

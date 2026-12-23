@@ -34,6 +34,12 @@
     border-radius: .75rem;
     box-shadow: 0 2px 8px rgb(0 0 0 / 40%);
 }
+#webbook-math-explorer h2 {
+    margin: 0 .5rem .25rem;
+    font-size: var(--size-step-0);
+    font-weight: 700;
+    color: inherit;
+}
 .webbook-math-explorer-part {
     padding: .25rem .5rem;
     border-radius: 4px;

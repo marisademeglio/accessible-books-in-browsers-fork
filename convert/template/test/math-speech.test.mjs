@@ -33,6 +33,17 @@ test('an equation is read in its sentence and highlighted with it', async () => 
     assert.equal(content[0].text.slice(end), ' is small,');
 });
 
+test('a phrase’s words and its equation are highlighted apart, at the place each starts', async () => {
+    const { doc, content } = await pieces(`<main lang="en"><p>The sum <math><mi>x</mi></math> is
+        small, <math><mi>y</mi></math>, too.</p></main>`);
+    const [first] = content;
+    assert.equal(first.text, 'The sum x is small,');
+    assert.deepEqual(first.parts.map(part => first.text.slice(part.start).trim()), ['The sum x is small,', 'x is small,', 'is small,']);
+    const math = doc.querySelector('math');
+    assert.deepEqual(first.parts.map(part => part.ranges.some(range => range.intersectsNode(math.firstChild))), [false, true, false]);
+    assert.equal(content[1].parts, undefined);
+});
+
 test('a display equation is read inside the boxes the reader puts around it, without their controls', async () => {
     const html = `<main lang="en"><p>Before.</p><div class="webbook-equation"><span class="webbook-equation-scroll" data-webbook-reader>
         <span class="webbook-copy-unit" data-webbook-reader data-webbook-copy-unit><span class="webbook-copy-source" data-webbook-reader>

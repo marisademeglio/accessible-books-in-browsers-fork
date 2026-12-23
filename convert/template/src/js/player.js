@@ -13,7 +13,7 @@ import { initBookTimeline, hasBookTimeline, resetBookTimeline, updateBookTimelin
 import { pageAudio } from './dom-utils.js';
 import { startsReadingFrom } from './contents-autoplay.js';
 import { watchNarrationLoading, watchTimingLoading, playAfterFailure } from './narration-loading.js';
-import { SPEECH_PAGE_MARKER, canStepSpeech, highlightCurrentSpeechPiece, initSpeechPlayer, isMacFirefox, isSpeechPiece, pauseSpeech, playSpeech, playSpeechAt, playSpeechFromHere, resetSpeechPage, setSpeechHash, speechAvailable, speechPlaying, startSpeechPage, stepSpeech } from './speech-player.js';
+import { SPEECH_PAGE_MARKER, canStepSpeech, highlightCurrentSpeechPiece, initSpeechPlayer, isMacFirefox, isSpeechPiece, pauseSpeech, playbackControl, playSpeech, playSpeechAt, playSpeechFromHere, resetSpeechPage, setSpeechHash, speechAvailable, speechPlaying, startSpeechPage, stepSpeech } from './speech-player.js';
 
 const PLAY_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" width="20" height="20" aria-hidden="true"><polygon points="5,3 19,12 5,21"/></svg>`;
 const PAUSE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" width="20" height="20" aria-hidden="true"><rect x="5" y="3" width="4" height="18"/><rect x="15" y="3" width="4" height="18"/></svg>`;
@@ -36,6 +36,7 @@ const ui = {};
 export function initPlayer() {
     keepHighlightInView();
     initSpeechPlayer(updateSpeechControls);
+    document.addEventListener('webbook:playbackcontrolchange', updatePlayPause);
     registerAction({ id: 'play-pause', label: 'Play or pause', group: 'Narration',
         defaultKeys: [{ code: 'Backslash' }], run: togglePlayback, isAvailable: () => Boolean(metadataTrack) || speechAvailable() });
     for (const [id, label, code, delta] of [
@@ -322,7 +323,7 @@ function setSeekMax() {
 
 function updatePlayPause() {
     if (!ui.playPauseBtn || (!speechControls && !audio)) return;
-    const paused = speechControls ? !speechPlaying() : audio.paused || audio.ended;
+    const paused = playbackControl() ? !playbackControl().playing() : speechControls ? !speechPlaying() : audio.paused || audio.ended;
     ui.playPauseBtn.innerHTML = paused ? PLAY_SVG : PAUSE_SVG;
     ui.playPauseBtn.title = paused ? 'Play' : 'Pause';
     ui.playPauseBtn.setAttribute('aria-label', paused ? 'Play' : 'Pause');
@@ -359,6 +360,10 @@ function updateSpeechControls() {
 }
 
 function togglePlayback() {
+    if (playbackControl()) {
+        playbackControl().toggle();
+        return;
+    }
     if (speechAvailable()) {
         if (speechPlaying()) pauseSpeech();
         else {

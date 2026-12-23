@@ -2,7 +2,7 @@ import { requestAutoplayForForwardSpineLink, clearAutoplayRequest } from './auto
 import { pageAudio } from './dom-utils.js';
 import { cancelSoundPause, pausedForSound } from './structure-sounds.js';
 import { cancelNotePause } from './notes-in-place.js';
-import { pauseSpeech, playSpeech, speechAvailable, speechPlaying } from './speech-player.js';
+import { pauseSpeech, playbackControl, playSpeech, speechAvailable, speechPlaying } from './speech-player.js';
 
 export function initMediaSessionControls() {
     try {
@@ -16,10 +16,18 @@ function initMediaSession() {
     if (!('mediaSession' in navigator)) return;
 
     setMediaActionHandler('play', () => {
-        if (speechAvailable()) playSpeech();
+        const control = playbackControl();
+        if (control) {
+            if (!control.playing()) control.toggle();
+        } else if (speechAvailable()) playSpeech();
         else playReaderAudio();
     });
     setMediaActionHandler('pause', () => {
+        const control = playbackControl();
+        if (control) {
+            if (control.playing()) control.toggle();
+            return;
+        }
         if (speechAvailable()) {
             pauseSpeech();
             return;
@@ -39,8 +47,9 @@ function initMediaSession() {
         // Narration waiting a moment for a structure sound is still playing, to the lock screen
         if (!speech && pausedForSound()) return;
         try {
-            const audio = getReaderAudio();
-            navigator.mediaSession.playbackState = speech ? (speechPlaying() ? 'playing' : 'paused')
+            const audio = getReaderAudio(), control = playbackControl();
+            navigator.mediaSession.playbackState = control ? (control.playing() ? 'playing' : 'paused')
+                : speech ? (speechPlaying() ? 'playing' : 'paused')
                 : (audio ? (audio.paused || audio.ended ? 'paused' : 'playing') : 'none');
         } catch {
             // Some implementations expose Media Session but reject playback state updates.
@@ -58,6 +67,7 @@ function initMediaSession() {
         syncPlaybackState();
     };
     document.addEventListener('webbook:speechstatechange', syncPlaybackState);
+    document.addEventListener('webbook:playbackcontrolchange', syncPlaybackState);
     document.addEventListener('webbook:pagechange', trackPageAudio);
     trackPageAudio();
 }

@@ -71,7 +71,11 @@ export function collectSpeechPieces(main, canRead = () => true, mathText = () =>
                         // Where each equation ends in the piece's text, to carry on reading after it
                         const maths = chunks.filter(chunk => chunk.math && chunk.start < end && chunk.end > start)
                             .map(chunk => ({ math: chunk.node, end: text.slice(start, Math.min(end, chunk.end)).replace(/\s+/gu, ' ').length }));
-                        if (maths.length) piece.maths = maths;
+                        if (maths.length) {
+                            piece.maths = maths;
+                            const parts = partsAroundMath(doc, chunks, text, start, end);
+                            if (parts.length > 1) piece.parts = parts;
+                        }
                         pieces.push(piece);
                     }
                 }
@@ -169,6 +173,26 @@ function* splitLongPhrase(phrase, offset, lang, segmenter) {
         }
     }
     if (start < end) yield [offset + start, offset + end];
+}
+
+// A phrase's words and its equations apart, each with where it starts in the phrase's text, so the
+// highlight can go from one to the next as they're spoken
+function partsAroundMath(doc, chunks, text, start, end) {
+    const cuts = new Set([start, end]);
+    for (const chunk of chunks) {
+        if (!chunk.math || chunk.end <= start || chunk.start >= end) continue;
+        cuts.add(Math.max(start, chunk.start));
+        cuts.add(Math.min(end, chunk.end));
+    }
+    const parts = [], places = Array.from(cuts).sort((a, b) => a - b);
+    for (let i = 0; i < places.length - 1; i++) {
+        const [from, to] = [places[i], places[i + 1]];
+        // Only a space or a comma between equations, say
+        if (!/[\p{L}\p{N}]/u.test(text.slice(from, to))) continue;
+        const ranges = rangesForText(doc, chunks, chunks.findIndex(chunk => chunk.end > from), from, to);
+        if (ranges.length) parts.push({ start: text.slice(start, from).replace(/\s+/gu, ' ').length, ranges });
+    }
+    return parts;
 }
 
 function rangesForText(doc, chunks, firstChunk, start, end) {
