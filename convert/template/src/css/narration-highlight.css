@@ -14,6 +14,28 @@
 :root[data-webbook-highlight-style="both"] ::highlight(narration) {
     text-underline-offset: .3em;
 }
+/* equations, which Safari doesn't highlight that way (narration-position.js). The symbols inside too,
+   and !important, over the reader's own page colors (layout.css), which are set on every element.
+   The shadows reach a little past the symbols, whose boxes are tighter than a line of text. Not under
+   forced colors, which Safari doesn't have: the highlight's own color would differ from Mark here. */
+@media not (forced-colors: active) {
+    :root:not([data-webbook-highlight-style="underline"]) [data-webbook-highlighted-math][data-webbook-highlighted-math] {
+        background-color: var(--webbook-highlight-bg, Mark) !important;
+        color: var(--webbook-highlight-fg, MarkText) !important;
+        box-shadow: 0 -.12em 0 var(--webbook-highlight-bg, Mark), 0 .12em 0 var(--webbook-highlight-bg, Mark);
+    }
+    :root:not([data-webbook-highlight-style="underline"]) [data-webbook-highlighted-math][data-webbook-highlighted-math] * {
+        background-color: transparent !important;
+        color: var(--webbook-highlight-fg, MarkText) !important;
+    }
+    :root[data-webbook-highlight-style="underline"] [data-webbook-highlighted-math][data-webbook-highlighted-math] {
+        box-shadow: 0 3px 0 var(--webbook-highlight-line, Mark);
+    }
+    :root[data-webbook-highlight-style="both"] [data-webbook-highlighted-math][data-webbook-highlighted-math] {
+        box-shadow: 0 -.12em 0 var(--webbook-highlight-bg, Mark), 0 .12em 0 var(--webbook-highlight-bg, Mark),
+            0 calc(.12em + 3px) 0 var(--webbook-highlight-line, Mark);
+    }
+}
 /* forced colors (Windows high contrast and the like): the system's own highlight colors */
 @media (forced-colors: active) {
     :root ::highlight(narration) {

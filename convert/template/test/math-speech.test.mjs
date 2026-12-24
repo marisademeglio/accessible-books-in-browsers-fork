@@ -97,3 +97,21 @@ test('the engine comes from the release in use, matches its checksum, and a book
     assert.equal(await prepareMathSpeech(doc.querySelector('main')), false);
     assert.deepEqual(collectSpeechPieces(doc.querySelector('main'), undefined, mathText).map(piece => piece.text), ['Here ends.']);
 });
+
+test('a highlighted equation is colored as an element, since Safari paints no highlight on math', async t => {
+    const { doc, content } = await pieces(`<main lang="en"><p>Here ${fraction} ends.</p><math display="block"><mrow><mi>z</mi></mrow></math></main>`);
+    const before = [globalThis.window, globalThis.document, globalThis.CustomEvent, globalThis.requestAnimationFrame];
+    [globalThis.window, globalThis.document, globalThis.CustomEvent, globalThis.requestAnimationFrame] = [doc.defaultView, doc, doc.defaultView.CustomEvent, run => run()];
+    t.after(() => { [globalThis.window, globalThis.document, globalThis.CustomEvent, globalThis.requestAnimationFrame] = before; });
+    const { clearNarrationHighlight, highlightRanges } = await import('../src/js/narration-position.js');
+    const marked = () => Array.from(doc.querySelectorAll('[data-webbook-highlighted-math]'), element => element.localName);
+    const [first, last] = [content[0], content.at(-1)];
+    const show = (ranges, element) => { highlightRanges(ranges, element); return marked(); };
+    assert.deepEqual(show(first.ranges, first.element), ['math']);
+    assert.deepEqual(show(first.parts[0].ranges, first.element), []);
+    assert.deepEqual(show(first.parts[1].ranges, first.element), ['math']);
+    // Not a display equation's own box, as wide as the page
+    assert.deepEqual(show(last.ranges, last.element), ['mrow']);
+    clearNarrationHighlight();
+    assert.deepEqual(marked(), []);
+});

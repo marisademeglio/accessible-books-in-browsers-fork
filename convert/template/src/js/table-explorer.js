@@ -22,6 +22,7 @@ export function initTableExplorer() {
         explorable, beingRead, chosen, language, open, move, step, whereAmI, titleOf,
         here: () => ({ text: cellText(cell()), elements: [cell()] }),
         parts: () => [cell()],
+        whereButton: true,
         close: () => { grid = []; },
         buttons: [
             { direction: 'up', text: 'Up', label: 'Up a row' },

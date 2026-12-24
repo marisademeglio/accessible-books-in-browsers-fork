@@ -41,6 +41,7 @@ function highlight(elm, ranges, placement, useRangeBounds = false) {
         if (previous && (previous !== elm || useRangeBounds)) repaintAround(previous);
         lastHighlightedElm = elm;
     }
+    markMath(ranges);
     highlightedRanges = useRangeBounds ? ranges : null;
     if (useRangeBounds) lastHighlightedElm = elm;
     const rect = highlightedRanges ? rangeBounds(highlightedRanges) : elm.getBoundingClientRect();
@@ -50,6 +51,34 @@ function highlight(elm, ranges, placement, useRangeBounds = false) {
     } else if (placement !== 'none' && rect && (readingStart(rect) < viewport.top || readingEnd(rect) > viewport.bottom)) {
         scrollIntoReadingViewport(rect, viewport);
     }
+}
+
+// Safari draws an equation's symbols itself and paints no highlight on them (WebKit 2.52), so the
+// equations in the ranges, or the parts of one, get their color as elements (narration-highlight.css)
+const MATH_MARK = 'data-webbook-highlighted-math';
+let markedMath = [];
+function markMath(ranges) {
+    const next = [];
+    for (const range of ranges) {
+        const { startContainer, endContainer, startOffset, endOffset } = range;
+        const only = startContainer === endContainer && endOffset === startOffset + 1 ? startContainer.childNodes?.[startOffset] : null;
+        if (only?.closest?.('math')) next.push(...mathBoxes(only));
+        else {
+            const root = range.commonAncestorContainer;
+            for (const math of root.querySelectorAll?.('math') ?? []) if (range.intersectsNode(math)) next.push(...mathBoxes(math));
+        }
+    }
+    for (const element of markedMath) if (!next.includes(element)) element.removeAttribute(MATH_MARK);
+    for (const element of next) element.setAttribute(MATH_MARK, '');
+    markedMath = next;
+}
+
+// A display equation's own box is as wide as the page: what's in it is what to color
+function mathBoxes(element) {
+    if (element.localName !== 'math' || element.getAttribute('display') !== 'block') return [element];
+    const content = element.firstElementChild?.localName === 'semantics' ? element.firstElementChild : element;
+    const parts = Array.from(content.children).filter(child => !/^annotation/.test(child.localName));
+    return content.localName === 'semantics' ? parts.slice(0, 1) : parts;
 }
 
 export function rangeBounds(ranges) {
@@ -107,6 +136,7 @@ export function clearNarrationHighlight() {
     if (lastHighlightedElm && currentNarrationHighlight?.size) repaintAround(lastHighlightedElm);
     lastHighlightedElm = null;
     highlightedRanges = null;
+    markMath([]);
     currentNarrationHighlight?.clear();
     const highlights = customHighlightRegistry();
     const registeredHighlight = highlights?.get?.(NARRATION_HIGHLIGHT_NAME);

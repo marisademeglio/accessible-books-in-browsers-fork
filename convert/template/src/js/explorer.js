@@ -45,7 +45,7 @@ let current = null;
 //   language(target)
 //   open(target): { title, says (the title unless given), text, elements }, may be a promise
 //   move(direction), step(delta): { text, elements, says (text unless given) }
-//   whereAmI(): text
+//   whereAmI(): text; whereButton: whether the panel has a button for it, besides the toolbar's
 //   close(target)
 //   buttons: [{ text, label, run: () => result, or direction }]
 // }
@@ -168,8 +168,8 @@ function showButtons() {
         shownKind = kind;
         moves.setAttribute('aria-label', `Move in the ${kind.name}`);
         moves.replaceChildren(playButton, ...kind.buttons.map(({ text, label, direction, run }) =>
-            button(text, label, () => act(() => direction ? current.kind.move(direction) : run()))),
-        button('Where am I?', null, () => whereInTarget()));
+            button(text, label, () => act(() => direction ? current.kind.move(direction) : run()))));
+        if (kind.whereButton) moves.append(button('Where am I?', null, () => whereInTarget()));
     }
     playButton.hidden = !canSpeak(kind.language(target));
     const all = siblings(), index = all.indexOf(target);
