@@ -1,0 +1,14 @@
+{
+  "contract": 0,
+  "version": "2026-12-24-test1",
+  "minBootstrap": 1,
+  "script": "2026-12-24-test1/main.js",
+  "stylesheet": "2026-12-24-test1/style.css",
+  "worker": "2026-12-24-test1/offline-worker.js",
+  "inventory": "2026-12-24-test1/ui-files.json",
+  "protocol": 1,
+  "integrity": {
+    "script": "sha256-hOFLZbJEJBTrnoIRaJz2zFIJv9iC0gr4AjnsFuXBnhg=",
+    "stylesheet": "sha256-UNWJqCMVb/TLdMk6cV1wbo3a8cFJgCjvJ7FKIi36CVk="
+  }
+}

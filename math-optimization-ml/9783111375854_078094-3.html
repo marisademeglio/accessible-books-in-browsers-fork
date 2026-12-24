@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en" data-webbook-contract="0" data-webbook-has-published="" data-webbook-shell="1">
+  <head>
+    <meta charset="UTF-8">
+    <link rel="icon" href="favicon.png" type="image/png" sizes="64x64">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, minimum-scale=1">
+    <title>1 Introduction – Mathematical Optimization for Machine Learning</title>
+    <meta name="webbook-book-id" content="9783111377742">
+    <script src="src/js/startup.js"></script>
+    <link rel="stylesheet" href="src/css/style.css" data-webbook-local-style="">
+    <link rel="stylesheet" href="src/css/fonts.css" data-webbook-fonts="">
+    <link rel="stylesheet" data-webbook-publisher-style="" href="styles/publisher-88dfda746667bf92886e.css">
+    <meta name="webbook-narration" content="none">
+    <meta name="webbook-source" content="{&quot;file&quot;:&quot;math-optimization-ml&quot;,&quot;identifier&quot;:&quot;9783111377742&quot;,&quot;converter&quot;:&quot;0.1.0&quot;}">
+    <meta name="webbook-ui-channel" content="https://marisademeglio.github.io/accessible-books-in-browsers-fork/v0/">
+    <link rel="preconnect" href="https://daisy.org" crossorigin="anonymous">
+    <meta name="referrer" content="no-referrer">
+    <style data-webbook-baseline="">
+      html:not(.webbook-js) body {
+        display: block;
+      }
+      html:not(.webbook-js) #webbook-basic-nav {
+        display: flex !important;
+        flex-wrap: wrap;
+        gap: 1rem;
+        padding: 1rem;
+      }
+      html:not(.webbook-js) #webbook-spine-nav {
+        display: none;
+      }
+      html:not(.webbook-js) #webbook-toolbar {
+        position: static;
+        display: block !important;
+        padding: 1rem;
+        background: transparent;
+      }
+      html:not(.webbook-js) #webbook-toolbar audio {
+        display: block !important;
+        width: min(100%, 40rem);
+      }
+      html:not(.webbook-js) main {
+        padding: 1rem;
+        max-width: 65ch;
+        margin: auto;
+      }
+      html:not(.webbook-js) #webbook-escape-container {
+        display: none;
+      }
+      html:not(.webbook-js) #webbook-skip-link {
+        position: static;
+      }
+      html:not(.webbook-js) :target {
+        outline: 2px solid currentColor;
+        outline-offset: 3px;
+      }
+      @media (prefers-color-scheme: dark) {
+        html:not(.webbook-js):not(.webbook-light) {
+          --theme-bg: #111;
+          --theme-fg: #fff;
+          color-scheme: dark;
+        }
+      }
+    </style>
+    <meta name="webbook-page-file" content="9783111375854_078094-3.html">
+    <meta name="webbook-page-number" content="82">
+    <meta name="webbook-page-count" content="91">
+    <meta name="webbook-page-label" content="Section: 1 Introduction">
+    <script src="src/js/bootstrap.js" defer="" data-webbook-bootstrap=""></script>
+  </head>
+  <body>
+    <a id="webbook-skip-link" class="webbook" href="#webbook-main">Skip to text</a>
+    <nav id="webbook-basic-nav" aria-label="Book">
+      <a href="toc.html#toc-12-2">Contents</a>
+      <a href="about.html">About</a>
+      <a href="9783111375854_078094-2.html" rel="prev" id="webbook-basic-previous">Previous</a>
+      <a href="9783111375854_078094-4.html" rel="next" id="webbook-basic-next">Next</a>
+    </nav>
+    <main id="webbook-main" class="collection ltr webbook-style-left webbook-publisher-r2" dir="ltr"><section id="b_9783111376776-012_s_001">
+            <h2 id="d73047e78210" class="webbook-style-left webbook-style-bold" tabindex="-1"><span class="label webbook-style-bold">1</span> <a></a>Introduction<a href="#d73047e78210" rel="bookmark" class="webbook" title="Link to 1 Introduction" aria-label="Link to 1 Introduction" data-webbook-reader=""><svg aria-hidden="true" role="img" width="24" height="24" fill="none" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" data-webbook-reader=""><g transform="rotate(135 12 12)" data-webbook-reader=""><path d="M9 7a1 1 0 0 1 .117 1.993L9 9H7a3 3 0 0 0-.176 5.995L7 15h2a1 1 0 0 1 .117 1.993L9 17H7a5 5 0 0 1-.217-9.995L7 7h2Zm8 0a5 5 0 0 1 .217 9.995L17 17h-2a1 1 0 0 1-.117-1.993L15 15h2a3 3 0 0 0 .176-5.995L17 9h-2a1 1 0 0 1-.117-1.993L15 7h2ZM7 11h10a1 1 0 0 1 .117 1.993L17 13H7a1 1 0 0 1-.117-1.993L7 11h10H7Z" fill="currentColor" data-webbook-reader=""></path></g></svg></a></h2> 
+            <p class="webbook-style-left">Nonsmooth phenomena in physics, technology, and optimization are ubiquitous, manifesting naturally and frequently across a multitude of problem domains. These phenomena characterized, for example, by sharp edges in functions or objective surfaces, challenge conventional smooth optimization techniques and demand specialized methodologies for effective solution. Consequently, there arises a pressing need for proficient tools and algorithms tailored to navigate the complexities inherent in nonsmooth optimization landscapes, ensuring the development of robust and efficient solutions to pertinent problems. Rockafellar’s book [<a href="9783111375854_078094-7.html#b_9783111376776-012_ref_013" class="xref" id="xref_d28617e142281">13</a>] is one seminal work in this area, introducing subdifferentials and optimality conditions. More subdifferentials and quasidifferentials along with corresponding optimality conditions were introduced, for example, by Clarke [<a href="9783111375854_078094-7.html#b_9783111376776-012_ref_001" class="xref" id="xref_d28617e142284">1</a>] or Mordukhovich [<a href="9783111375854_078094-7.html#b_9783111376776-012_ref_012" class="xref" id="xref_d28617e142287">12</a>] in the years following. However, in a numerical algorithm, these generalized derivatives and optimality conditions are quite often intractable, since the set of generalized derivatives cannot be computed or inclusions cannot be verified with an acceptable computational effort.</p> 
+            <p class="indent webbook-style-left webbook-style-text-indent-2">A few years ago, Griewank and Walther examined unconstrained finite-dimensional nonlinear optimization problems, where the nonsmoothness is caused by possibly nested occurrences of the absolute value function [<a href="9783111375854_078094-7.html#b_9783111376776-012_ref_006" class="xref" id="xref_d28617e142293">6</a>]. For example, any piecewise smooth function that is specified by an evaluation procedure involving only smooth elemental functions and piecewise linear functions like min and max fits into this setting. Then the derivative information required by an optimization algorithms can be practically computed for this class of functions using appropriately extended Algorithmic Differentiation (AD) tools like ADOL-C [<a href="9783111375854_078094-7.html#b_9783111376776-012_ref_005" class="xref" id="xref_d28617e142296">5</a>]. In [<a href="9783111375854_078094-7.html#b_9783111376776-012_ref_006" class="xref" id="xref_d28617e142299">6</a>], necessary and sufficient optimality conditions were derived that can be verified in polynomial time in contrast to both the Clarke and the Mordukhovich necessary condition, provided the regularity condition LIKQ, which is similar to the linear independence constraint qualification (LICQ) in the smooth case, holds. For this purpose, only classical smooth derivatives have to be computed.</p> 
+            <p class="indent webbook-style-left webbook-style-text-indent-2">The theory of Griewank and Walther is extended to a certain class of nonsmooth nonlinear programs in [<a href="9783111375854_078094-7.html#b_9783111376776-012_ref_007" class="xref" id="xref_d28617e142305">7</a>]. One of the key findings, also interesting for the present work, was that LIKQ was preserved under the reformulation proposed in [<a href="9783111375854_078094-7.html#b_9783111376776-012_ref_007" class="xref" id="xref_d28617e142308">7</a>] such that the results for the unconstrained case could be transferred. Hegerhorst-Schultchen and Steinbach have shown that the considered class of nonsmooth nonlinear programs is equivalent to the class of Mathematical Programs with Equilibrium Constraints (MPECs) [<a href="9783111375854_078094-7.html#b_9783111376776-012_ref_008" class="xref" id="xref_d28617e142311">8</a>], [<a href="9783111375854_078094-7.html#b_9783111376776-012_ref_007" class="xref" id="xref_d28617e142314">7</a>]. Hence, the regularity condition LIKQ turns out to be equivalent to MPEC-LICQ.</p> 
+            <p class="indent webbook-style-left webbook-style-text-indent-2">The compositions of smooth elemental functions and the absolute value function <span class="inline-formula webbook-style-unbold webbook-style-not-italic"><span class="alternatives"><math alttext="abs(x)=|x|" altimg="images/b_9783111376776-012_ineq_002.png"><mtext>abs</mtext><mo mathvariant="normal" fence="true" stretchy="false">(</mo><mi mathvariant="italic">x</mi><mo mathvariant="normal" fence="true" stretchy="false">)</mo><mo>=</mo><mo stretchy="false">|</mo><mi mathvariant="italic">x</mi><mo stretchy="false">|</mo></math></span></span> are widely used in practice. For example, <span class="inline-formula webbook-style-unbold webbook-style-not-italic"><span class="alternatives"><math alttext="max(0,x)" altimg="images/b_9783111376776-012_ineq_003.png"><mo movablelimits="false">max</mo><mo mathvariant="normal" fence="true" stretchy="false">(</mo><mn>0</mn><mo mathvariant="normal">,</mo><mi mathvariant="italic">x</mi><mo mathvariant="normal" fence="true" stretchy="false">)</mo></math></span></span> is commonly known as rectified linear unit (ReLU) function in the machine learning community [<a href="9783111375854_078094-7.html#b_9783111376776-012_ref_002" class="xref" id="xref_d28617e142376">2</a>]. Owing to its ease of training and propensity for yielding superior performance metrics, ReLU is used within many neural network architectures [<a href="9783111375854_078094-7.html#b_9783111376776-012_ref_015" class="xref" id="xref_d28617e142379">15</a>].</p> 
+            <p class="indent webbook-style-left webbook-style-text-indent-2">The paper is structured as follows: In Section <a href="9783111375854_078094-4.html#b_9783111376776-012_s_002" class="xref">2</a>, the development of the abs-smooth form is illustrated highlighting the differences of three different formulations. Section <a href="9783111375854_078094-5.html#b_9783111376776-012_s_003" class="xref">3</a> analyzes the transformation of these different function representations into each other. The preservation of LIKQ for the different versions is studied in Section <a href="9783111375854_078094-6.html#b_9783111376776-012_s_004" class="xref">4</a>. Finally, Section <a href="9783111375854_078094-7.html#b_9783111376776-012_s_005" class="xref">5</a> provides a short summary and outlook.</p> 
+          </section> 
+          </main>
+    <nav id="webbook-spine-nav" aria-label="Spine navigation">
+        <a id="webbook-previous-document" href="9783111375854_078094-2.html" rel="prev" title="Previous: Acknowledgement" aria-label="Previous: Acknowledgement">Previous</a>
+        <a id="webbook-next-document" href="9783111375854_078094-4.html" title="Next: 2 Development of different abs-smooth forms" aria-label="Next: 2 Development of different abs-smooth forms" class="webbook-lightup" rel="next">Next</a>
+    </nav>
+    <div id="webbook-toolbar"></div>
+    <div id="webbook-escape-status" role="status"></div>
+    <div id="webbook-resume-banner" role="status" hidden=""></div>
+  </body>
+</html>

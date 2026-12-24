@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en" data-webbook-contract="0" data-webbook-has-published="" data-webbook-shell="1">
+  <head>
+    <meta charset="UTF-8">
+    <link rel="icon" href="favicon.png" type="image/png" sizes="64x64">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, minimum-scale=1">
+    <title>Graph neural networks to predict strokes from blood flow simulations – Mathematical Optimization for Machine Learning</title>
+    <meta name="webbook-book-id" content="9783111377742">
+    <script src="src/js/startup.js"></script>
+    <link rel="stylesheet" href="src/css/style.css" data-webbook-local-style="">
+    <link rel="stylesheet" href="src/css/fonts.css" data-webbook-fonts="">
+    <link rel="stylesheet" data-webbook-publisher-style="" href="styles/publisher-88dfda746667bf92886e.css">
+    <meta name="webbook-narration" content="none">
+    <meta name="webbook-source" content="{&quot;file&quot;:&quot;math-optimization-ml&quot;,&quot;identifier&quot;:&quot;9783111377742&quot;,&quot;converter&quot;:&quot;0.1.0&quot;}">
+    <meta name="webbook-ui-channel" content="https://marisademeglio.github.io/accessible-books-in-browsers-fork/v0/">
+    <link rel="preconnect" href="https://daisy.org" crossorigin="anonymous">
+    <meta name="referrer" content="no-referrer">
+    <style data-webbook-baseline="">
+      html:not(.webbook-js) body {
+        display: block;
+      }
+      html:not(.webbook-js) #webbook-basic-nav {
+        display: flex !important;
+        flex-wrap: wrap;
+        gap: 1rem;
+        padding: 1rem;
+      }
+      html:not(.webbook-js) #webbook-spine-nav {
+        display: none;
+      }
+      html:not(.webbook-js) #webbook-toolbar {
+        position: static;
+        display: block !important;
+        padding: 1rem;
+        background: transparent;
+      }
+      html:not(.webbook-js) #webbook-toolbar audio {
+        display: block !important;
+        width: min(100%, 40rem);
+      }
+      html:not(.webbook-js) main {
+        padding: 1rem;
+        max-width: 65ch;
+        margin: auto;
+      }
+      html:not(.webbook-js) #webbook-escape-container {
+        display: none;
+      }
+      html:not(.webbook-js) #webbook-skip-link {
+        position: static;
+      }
+      html:not(.webbook-js) :target {
+        outline: 2px solid currentColor;
+        outline-offset: 3px;
+      }
+      @media (prefers-color-scheme: dark) {
+        html:not(.webbook-js):not(.webbook-light) {
+          --theme-bg: #111;
+          --theme-fg: #fff;
+          color-scheme: dark;
+        }
+      }
+    </style>
+    <meta name="webbook-page-file" content="9783111375854_016550.html">
+    <meta name="webbook-page-number" content="19">
+    <meta name="webbook-page-count" content="91">
+    <meta name="webbook-page-label" content="Section: Graph neural networks to predict strokes from blood flow simulations">
+    <script src="src/js/bootstrap.js" defer="" data-webbook-bootstrap=""></script>
+  </head>
+  <body>
+    <a id="webbook-skip-link" class="webbook" href="#webbook-main">Skip to text</a>
+    <nav id="webbook-basic-nav" aria-label="Book">
+      <a href="toc.html">Contents</a>
+      <a href="about.html">About</a>
+      <a href="9783111375854_010756-7.html" rel="prev" id="webbook-basic-previous">Previous</a>
+      <a href="9783111375854_016550-2.html" rel="next" id="webbook-basic-next">Next</a>
+    </nav>
+    <main id="webbook-main" class="collection ltr webbook-style-left webbook-publisher-r2" dir="ltr">
+      <section class="book-part chapter" id="b_9783111376776-003">
+        <div class="title-group"> 
+          <h1 id="d73047e16553" class="webbook-style-left webbook-style-bold epubtype_chapter" data-webbook-epub-type="chapter" tabindex="-1"><a id="d28651e16773"></a>Graph neural networks to predict strokes from blood flow simulations<a href="#d73047e16553" rel="bookmark" class="webbook" title="Link to Graph neural networks to predict strokes from blood flow simulations" aria-label="Link to Graph neural networks to predict strokes from blood flow simulations" data-webbook-reader=""><svg aria-hidden="true" role="img" width="24" height="24" fill="none" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" data-webbook-reader=""><g transform="rotate(135 12 12)" data-webbook-reader=""><path d="M9 7a1 1 0 0 1 .117 1.993L9 9H7a3 3 0 0 0-.176 5.995L7 15h2a1 1 0 0 1 .117 1.993L9 17H7a5 5 0 0 1-.217-9.995L7 7h2Zm8 0a5 5 0 0 1 .217 9.995L17 17h-2a1 1 0 0 1-.117-1.993L15 15h2a3 3 0 0 0 .176-5.995L17 9h-2a1 1 0 0 1-.117-1.993L15 7h2ZM7 11h10a1 1 0 0 1 .117 1.993L17 13H7a1 1 0 0 1-.117-1.993L7 11h10H7Z" fill="currentColor" data-webbook-reader=""></path></g></svg></a></h1> 
+        </div>
+        <div> 
+          <div class="contrib"><span class="given-names webbook-style-bold">Rohit</span> <span class="surname webbook-style-bold">Pochampalli</span> 
+          </div> 
+          <div class="contrib"><span class="given-names webbook-style-bold">Nicolas R.</span> <span class="surname webbook-style-bold">Gauger</span> 
+          </div> 
+        </div>
+        <div class="abstract">
+          <h4 class="webbook-style-left webbook-style-bold" id="h-1" tabindex="-1"><a></a>Abstract<a href="#h-1" rel="bookmark" class="webbook" title="Link to Abstract" aria-label="Link to Abstract" data-webbook-reader=""><svg aria-hidden="true" role="img" width="24" height="24" fill="none" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" data-webbook-reader=""><g transform="rotate(135 12 12)" data-webbook-reader=""><path d="M9 7a1 1 0 0 1 .117 1.993L9 9H7a3 3 0 0 0-.176 5.995L7 15h2a1 1 0 0 1 .117 1.993L9 17H7a5 5 0 0 1-.217-9.995L7 7h2Zm8 0a5 5 0 0 1 .217 9.995L17 17h-2a1 1 0 0 1-.117-1.993L15 15h2a3 3 0 0 0 .176-5.995L17 9h-2a1 1 0 0 1-.117-1.993L15 7h2ZM7 11h10a1 1 0 0 1 .117 1.993L17 13H7a1 1 0 0 1-.117-1.993L7 11h10H7Z" fill="currentColor" data-webbook-reader=""></path></g></svg></a></h4> 
+          <p class="margin-top-none webbook-style-left">A novel approach for predicting stroke risk using graph neural networks (GNNs)<span class="indexterm-anchor" id="it_b_9783111376776-003_index-term_001" title="graph neural networks"></span> from computational fluid dynamics (CFD) simulations of blood flow in patient-based arterial vessel geometries is proposed. Atherogenesis is the build-up of plaque along arterial vessel walls. It is influenced by the geometrical configuration of the vessel, typically in the vicinity of a bifurcation. Furthermore, some geometric features of the bifurcation such as larger curvature can cause intense perturbations in the flow. Using simulations of blood flow, it is possible to obtain flow parameters such as the distribution of wall shear stress<span class="indexterm-anchor" id="it_b_9783111376776-003_index-term_002" title="wall shear stress"></span>, which would otherwise be impossible to measure. GNNs enable learning of the complex relationships linked to the geometry of the blood vessel and the development of atherosclerosis. Our approach provides new insights into the relationship between blood flow patterns and stroke risk, potentially enabling more personalized prevention and treatment strategies.</p> 
+        </div>
+        <div class="kwd-group"> <span class="bold webbook-style-bold">Keywords: </span> <span class="kwd">Machine learning, </span> <span class="kwd">graph neural networks, </span> <span class="kwd">graph convolutions, </span> <span class="kwd">cardiovascular disease, </span> <span class="kwd">ischemic strokes, </span> <span class="kwd">hemodynamic simulations, </span> 
+        </div>
+        <div class="kwd-group"> <span class="bold webbook-style-bold">MSC 2020: </span> <span class="kwd">68T07, </span> <span class="kwd">92B20, </span> <span class="kwd">05C90, </span> 
+        </div> 
+        </section></main>
+    <nav id="webbook-spine-nav" aria-label="Spine navigation">
+        <a id="webbook-previous-document" href="9783111375854_010756-7.html" rel="prev" title="Previous: 5 Conclusion" aria-label="Previous: 5 Conclusion">Previous</a>
+        <a id="webbook-next-document" href="9783111375854_016550-2.html" title="Next: Acknowledgement" aria-label="Next: Acknowledgement" class="webbook-lightup" rel="next">Next</a>
+    </nav>
+    <div id="webbook-toolbar"></div>
+    <div id="webbook-escape-status" role="status"></div>
+    <div id="webbook-resume-banner" role="status" hidden=""></div>
+  </body>
+</html>

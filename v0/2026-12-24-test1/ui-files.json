@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "contract": 0,
+  "revision": "a1060434d56e2654a5c3489534620d7e98b5a01564f3b5dcd69e488f8b5ff50d",
+  "files": [
+    {
+      "href": "main.js",
+      "bytes": 781251,
+      "sha256": "84e14b65b2442414eb9e8211689cf6cc5209bfd882d20af80239ec16e5c19e18"
+    },
+    {
+      "href": "offline-worker.js",
+      "bytes": 31520,
+      "sha256": "dccdac8a06dc6e95ec3da962aa07f5c0b5fa9ad014899efacb549062cc63075a"
+    },
+    {
+      "href": "style.css",
+      "bytes": 93739,
+      "sha256": "50d589a823156ff4cb74c93a715d706e8ddaf1c1498028ef27b14a222dfa0959"
+    }
+  ],
+  "optional": [
+    {
+      "href": "mathcat.wasm",
+      "for": "math",
+      "bytes": 2650609,
+      "sha256": "0be0d199c29371011cf12c9db0054a61f5d51b63a2bd889a28d2e3a09ecdcacf"
+    }
+  ]
+}

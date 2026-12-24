@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en" data-webbook-contract="0" data-webbook-has-published="" data-webbook-shell="1">
+  <head>
+    <meta charset="UTF-8">
+    <link rel="icon" href="favicon.png" type="image/png" sizes="64x64">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, minimum-scale=1">
+    <title>1 Introduction – Mathematical Optimization for Machine Learning</title>
+    <meta name="webbook-book-id" content="9783111377742">
+    <script src="src/js/startup.js"></script>
+    <link rel="stylesheet" href="src/css/style.css" data-webbook-local-style="">
+    <link rel="stylesheet" href="src/css/fonts.css" data-webbook-fonts="">
+    <link rel="stylesheet" data-webbook-publisher-style="" href="styles/publisher-88dfda746667bf92886e.css">
+    <meta name="webbook-narration" content="none">
+    <meta name="webbook-source" content="{&quot;file&quot;:&quot;math-optimization-ml&quot;,&quot;identifier&quot;:&quot;9783111377742&quot;,&quot;converter&quot;:&quot;0.1.0&quot;}">
+    <meta name="webbook-ui-channel" content="https://marisademeglio.github.io/accessible-books-in-browsers-fork/v0/">
+    <link rel="preconnect" href="https://daisy.org" crossorigin="anonymous">
+    <meta name="referrer" content="no-referrer">
+    <style data-webbook-baseline="">
+      html:not(.webbook-js) body {
+        display: block;
+      }
+      html:not(.webbook-js) #webbook-basic-nav {
+        display: flex !important;
+        flex-wrap: wrap;
+        gap: 1rem;
+        padding: 1rem;
+      }
+      html:not(.webbook-js) #webbook-spine-nav {
+        display: none;
+      }
+      html:not(.webbook-js) #webbook-toolbar {
+        position: static;
+        display: block !important;
+        padding: 1rem;
+        background: transparent;
+      }
+      html:not(.webbook-js) #webbook-toolbar audio {
+        display: block !important;
+        width: min(100%, 40rem);
+      }
+      html:not(.webbook-js) main {
+        padding: 1rem;
+        max-width: 65ch;
+        margin: auto;
+      }
+      html:not(.webbook-js) #webbook-escape-container {
+        display: none;
+      }
+      html:not(.webbook-js) #webbook-skip-link {
+        position: static;
+      }
+      html:not(.webbook-js) :target {
+        outline: 2px solid currentColor;
+        outline-offset: 3px;
+      }
+      @media (prefers-color-scheme: dark) {
+        html:not(.webbook-js):not(.webbook-light) {
+          --theme-bg: #111;
+          --theme-fg: #fff;
+          color-scheme: dark;
+        }
+      }
+    </style>
+    <meta name="webbook-page-file" content="9783111375854_001001-2.html">
+    <meta name="webbook-page-number" content="7">
+    <meta name="webbook-page-count" content="91">
+    <meta name="webbook-page-label" content="Section: 1 Introduction">
+    <script src="src/js/bootstrap.js" defer="" data-webbook-bootstrap=""></script>
+  </head>
+  <body>
+    <a id="webbook-skip-link" class="webbook" href="#webbook-main">Skip to text</a>
+    <nav id="webbook-basic-nav" aria-label="Book">
+      <a href="toc.html#toc-1-1">Contents</a>
+      <a href="about.html">About</a>
+      <a href="9783111375854_001001.html" rel="prev" id="webbook-basic-previous">Previous</a>
+      <a href="9783111375854_001001-3.html" rel="next" id="webbook-basic-next">Next</a>
+    </nav>
+    <main id="webbook-main" class="collection ltr webbook-style-left webbook-publisher-r2" dir="ltr"><div> 
+          <section id="b_9783111376776-001_s_001">
+            <h2 id="d73047e1094" class="webbook-style-left webbook-style-bold" tabindex="-1"><span class="label webbook-style-bold">1</span> <a></a>Introduction<a href="#d73047e1094" rel="bookmark" class="webbook" title="Link to 1 Introduction" aria-label="Link to 1 Introduction" data-webbook-reader=""><svg aria-hidden="true" role="img" width="24" height="24" fill="none" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" data-webbook-reader=""><g transform="rotate(135 12 12)" data-webbook-reader=""><path d="M9 7a1 1 0 0 1 .117 1.993L9 9H7a3 3 0 0 0-.176 5.995L7 15h2a1 1 0 0 1 .117 1.993L9 17H7a5 5 0 0 1-.217-9.995L7 7h2Zm8 0a5 5 0 0 1 .217 9.995L17 17h-2a1 1 0 0 1-.117-1.993L15 15h2a3 3 0 0 0 .176-5.995L17 9h-2a1 1 0 0 1-.117-1.993L15 7h2ZM7 11h10a1 1 0 0 1 .117 1.993L17 13H7a1 1 0 0 1-.117-1.993L7 11h10H7Z" fill="currentColor" data-webbook-reader=""></path></g></svg></a></h2> 
+            <p class="webbook-style-left">We consider parametric partial differential equations<span class="indexterm-anchor" id="it_b_9783111376776-001_index-term_001" title="parametric partial differential equation"></span> that are either stationary </p>
+            <div class="disp-formula webbook-style-center webbook-style-unbold webbook-style-not-italic webbook-equation" id="b_9783111376776-001_eq_001"> <span class="label webbook-style-bold webbook-equation-number">(1.1)</span><span class="webbook-equation-scroll" role="region" aria-label="Equation (1.1)" tabindex="0" id="section-1" data-webbook-reader=""><span class="alternatives"><math alttext="" altimg="images/b_9783111376776-001_eq_001.png"><mtable displaystyle="true"><mtr><mtd><mi mathvariant="script">F</mi><mo mathvariant="normal" fence="true" maxsize="1.19em" minsize="1.19em">(</mo><mi mathvariant="italic">u</mi><mo mathvariant="normal" fence="true" stretchy="false">(</mo><mi mathvariant="italic">x</mi><mo>;</mo><mi mathvariant="italic">μ</mi><mo mathvariant="normal" fence="true" stretchy="false">)</mo><mo>;</mo><mi mathvariant="italic">μ</mi><mo mathvariant="normal" fence="true" maxsize="1.19em" minsize="1.19em">)</mo><mo>=</mo><mn>0</mn><mspace width="1em"></mspace><mi mathvariant="italic">x</mi><mo stretchy="false">∈</mo><mi mathvariant="normal">Ω</mi><mo mathvariant="normal">,</mo><mspace width="2.38387pt"></mspace><mi mathvariant="italic">μ</mi><mo stretchy="false">∈</mo><mi mathvariant="script">P</mi><mo mathvariant="normal">,</mo></mtd></mtr></mtable></math></span></span> 
+            </div>
+            <p class="webbook-style-left"> or evolutive </p>
+            <div class="disp-formula webbook-style-center webbook-style-unbold webbook-style-not-italic webbook-equation"> <span class="label webbook-style-bold webbook-equation-number">(1.2)</span><span class="webbook-equation-scroll" role="region" aria-label="Equation (1.2)" tabindex="0" id="section-2" data-webbook-reader=""><span class="alternatives"><math alttext="" altimg="images/b_9783111376776-001_eq_002.png"><mtable displaystyle="true"><mtr><mtd><mi mathvariant="script">F</mi><mo mathvariant="normal" fence="true" maxsize="1.19em" minsize="1.19em">(</mo><mi mathvariant="italic">u</mi><mo mathvariant="normal" fence="true" stretchy="false">(</mo><mi mathvariant="italic">x</mi><mo mathvariant="normal">,</mo><mi mathvariant="italic">t</mi><mo>;</mo><mi mathvariant="italic">μ</mi><mo mathvariant="normal" fence="true" stretchy="false">)</mo><mo>;</mo><mi mathvariant="italic">μ</mi><mo mathvariant="normal" fence="true" maxsize="1.19em" minsize="1.19em">)</mo><mo>=</mo><mn>0</mn><mspace width="1em"></mspace><mi mathvariant="italic">x</mi><mo stretchy="false">∈</mo><mi mathvariant="normal">Ω</mi><mo mathvariant="normal">,</mo><mspace width="2.38387pt"></mspace><mi mathvariant="italic">t</mi><mo stretchy="false">∈</mo><mo fence="true" stretchy="false">[</mo><mn>0</mn><mo mathvariant="normal">,</mo><mi mathvariant="italic">T</mi><mo fence="true" stretchy="false">]</mo><mo mathvariant="normal">,</mo><mspace width="2.38387pt"></mspace><mi mathvariant="italic">μ</mi><mo stretchy="false">∈</mo><mi mathvariant="script">P</mi><mo mathvariant="normal">,</mo></mtd></mtr></mtable></math></span></span> 
+            </div>
+            <p class="webbook-style-left"> where <span class="inline-formula webbook-style-unbold webbook-style-not-italic"><span class="alternatives"><math alttext="Ω⊆ℝd" altimg="images/b_9783111376776-001_ineq_001.png"><mi mathvariant="normal">Ω</mi><mo stretchy="false">⊆</mo><msup><mrow><mi mathvariant="double-struck">R</mi></mrow><mrow><mi mathvariant="italic">d</mi></mrow></msup></math></span></span> ( <span class="inline-formula webbook-style-unbold webbook-style-not-italic"><span class="alternatives"><math alttext="d≥1" altimg="images/b_9783111376776-001_ineq_002.png"><mi mathvariant="italic">d</mi><mo stretchy="false">≥</mo><mn>1</mn></math></span></span>) is the physical space, <span class="inline-formula webbook-style-unbold webbook-style-not-italic"><span class="alternatives"><math alttext="𝒫⊂ℝp" altimg="images/b_9783111376776-001_ineq_003.png"><mi mathvariant="script">P</mi><mo stretchy="false">⊂</mo><msup><mrow><mi mathvariant="double-struck">R</mi></mrow><mrow><mi mathvariant="italic">p</mi></mrow></msup></math></span></span> is the parameter space (with <span class="inline-formula webbook-style-unbold webbook-style-not-italic"><span class="alternatives"><math alttext="p≥1" altimg="images/b_9783111376776-001_ineq_004.png"><mi mathvariant="italic">p</mi><mo stretchy="false">≥</mo><mn>1</mn></math></span></span> possibly large), and <span class="inline-formula webbook-style-unbold webbook-style-not-italic"><span class="alternatives"><math alttext="ℱ" altimg="images/b_9783111376776-001_ineq_005.png"><mi mathvariant="script">F</mi></math></span></span> is some differential operator. Given observed values of the solution <span class="inline-formula webbook-style-unbold webbook-style-not-italic"><span class="alternatives"><math alttext="ui" altimg="images/b_9783111376776-001_ineq_006.png"><msub><mrow><mi mathvariant="italic">u</mi></mrow><mrow><mi mathvariant="italic">i</mi></mrow></msub></math></span></span> at given (space or space-time) locations <span class="inline-formula webbook-style-unbold webbook-style-not-italic"><span class="alternatives"><math alttext="Yi" altimg="images/b_9783111376776-001_ineq_007.png"><msub><mrow><mi mathvariant="italic">Y</mi></mrow><mrow><mi mathvariant="italic">i</mi></mrow></msub></math></span></span>, <span class="inline-formula webbook-style-unbold webbook-style-not-italic"><span class="alternatives"><math alttext="i=1…,Nobs" altimg="images/b_9783111376776-001_ineq_008.png"><mi mathvariant="italic">i</mi><mo>=</mo><mn>1</mn><mo>…</mo><mo mathvariant="normal">,</mo><msub><mrow><mi mathvariant="italic">N</mi></mrow><mrow><mi mathvariant="normal">obs</mi></mrow></msub></math></span></span>, the goal is to determine the optimal parameter <span class="inline-formula webbook-style-unbold webbook-style-not-italic"><span class="alternatives"><math alttext="μ∗∈𝒫" altimg="images/b_9783111376776-001_ineq_009.png"><msup><mrow><mi mathvariant="italic">μ</mi></mrow><mrow><mo>∗</mo></mrow></msup><mo stretchy="false">∈</mo><mi mathvariant="script">P</mi></math></span></span> that minimizes the objective function </p>
+            <div class="disp-formula webbook-style-center webbook-style-unbold webbook-style-not-italic webbook-equation"> <span class="label webbook-style-bold webbook-equation-number">(1.3)</span><span class="webbook-equation-scroll" role="region" aria-label="Equation (1.3)" tabindex="0" id="section-3" data-webbook-reader=""><span class="alternatives"><math alttext="" altimg="images/b_9783111376776-001_eq_003.png"><mtable displaystyle="true"><mtr><mtd><mi mathvariant="italic">F</mi><mo mathvariant="normal" fence="true" stretchy="false">(</mo><mi mathvariant="italic">μ</mi><mo mathvariant="normal" fence="true" stretchy="false">)</mo><mo>:</mo><mo>=</mo><mstyle displaystyle="true"><mfrac><mrow><mn>1</mn></mrow><mrow><msub><mrow><mi mathvariant="italic">N</mi></mrow><mrow><mi mathvariant="normal">obs</mi></mrow></msub></mrow></mfrac></mstyle><munderover accentunder="false" accent="false"><mrow><mo largeop="true" movablelimits="false">∑</mo></mrow><mrow><mi mathvariant="italic">i</mi><mo>=</mo><mn>1</mn></mrow><mrow><msub><mrow><mi mathvariant="italic">N</mi></mrow><mrow><mi mathvariant="normal">obs</mi></mrow></msub></mrow></munderover><msup><mrow><mo fence="true" maxsize="1.19em" minsize="1.19em" stretchy="true">|</mo><mi mathvariant="italic">u</mi><mo mathvariant="normal" fence="true" stretchy="false">(</mo><msub><mrow><mi mathvariant="italic">Y</mi></mrow><mrow><mi mathvariant="italic">i</mi></mrow></msub><mo>;</mo><mi mathvariant="italic">μ</mi><mo mathvariant="normal" fence="true" stretchy="false">)</mo><mo>−</mo><msub><mrow><mi mathvariant="italic">u</mi></mrow><mrow><mi mathvariant="italic">i</mi></mrow></msub><mo fence="true" maxsize="1.19em" minsize="1.19em" stretchy="true">|</mo></mrow><mrow><mi mathvariant="italic">α</mi></mrow></msup><mo mathvariant="normal">,</mo></mtd></mtr></mtable></math></span></span> 
+            </div>
+            <p class="webbook-style-left"> where <span class="inline-formula webbook-style-unbold webbook-style-not-italic"><span class="alternatives"><math alttext="u(·;μ)" altimg="images/b_9783111376776-001_ineq_010.png"><mi mathvariant="italic">u</mi><mo mathvariant="normal" fence="true" stretchy="false">(</mo><mo>·</mo><mo>;</mo><mi mathvariant="italic">μ</mi><mo mathvariant="normal" fence="true" stretchy="false">)</mo></math></span></span> is the solution of the parametric PDE for a given value of the parameter <i>μ</i>, and where <span class="inline-formula webbook-style-unbold webbook-style-not-italic"><span class="alternatives"><math alttext="α>0" altimg="images/b_9783111376776-001_ineq_011.png"><mi mathvariant="italic">α</mi><mo mathvariant="normal">&gt;</mo><mn>0</mn></math></span></span> is given (typically <span class="inline-formula webbook-style-unbold webbook-style-not-italic"><span class="alternatives"><math alttext="α=1" altimg="images/b_9783111376776-001_ineq_012.png"><mi mathvariant="italic">α</mi><mo>=</mo><mn>1</mn></math></span></span> or <span class="inline-formula webbook-style-unbold webbook-style-not-italic"><span class="alternatives"><math alttext="α=2" altimg="images/b_9783111376776-001_ineq_013.png"><mi mathvariant="italic">α</mi><mo>=</mo><mn>2</mn></math></span></span>). We do not consider noise in the data <span class="inline-formula webbook-style-unbold webbook-style-not-italic"><span class="alternatives"><math alttext="ui" altimg="images/b_9783111376776-001_ineq_014.png"><msub><mrow><mi mathvariant="italic">u</mi></mrow><mrow><mi mathvariant="italic">i</mi></mrow></msub></math></span></span>, and thus do not investigate potential smoothing terms. Any optimization method to minimize <span class="inline-formula webbook-style-unbold webbook-style-not-italic"><span class="alternatives"><math alttext="F(μ)" altimg="images/b_9783111376776-001_ineq_015.png"><mi mathvariant="italic">F</mi><mo mathvariant="normal" fence="true" stretchy="false">(</mo><mi mathvariant="italic">μ</mi><mo mathvariant="normal" fence="true" stretchy="false">)</mo></math></span></span> requires to compute (an approximation of) the solution <span class="inline-formula webbook-style-unbold webbook-style-not-italic"><span class="alternatives"><math alttext="u(·;μ)" altimg="images/b_9783111376776-001_ineq_016.png"><mi mathvariant="italic">u</mi><mo mathvariant="normal" fence="true" stretchy="false">(</mo><mo>·</mo><mo>;</mo><mi mathvariant="italic">μ</mi><mo mathvariant="normal" fence="true" stretchy="false">)</mo></math></span></span> a large number of times. Such evaluation should thus be fast, hence the advantage to build and use a reduced model<span class="indexterm-anchor" id="it_b_9783111376776-001_index-term_002" title="reduced model"></span> to approximate <i>u</i>. Depending on the type of PDE, several reduced-order modeling approaches may be considered, such as, e. g., reduced basis [<a href="9783111375854_001001-6.html#b_9783111376776-001_ref_010" class="xref" id="xref_d28617e1369">10</a>], proper orthogonal decomposition [<a href="9783111375854_001001-6.html#b_9783111376776-001_ref_024" class="xref" id="xref_d28617e1372">24</a>], polynomial chaos expansion [<a href="9783111375854_001001-6.html#b_9783111376776-001_ref_006" class="xref" id="xref_d28617e1375">6</a>], or neural networks [<a href="9783111375854_001001-6.html#b_9783111376776-001_ref_008" class="xref" id="xref_d28617e1378">8</a>], [<a href="9783111375854_001001-6.html#b_9783111376776-001_ref_011" class="xref" id="xref_d28617e1381">11</a>], [<a href="9783111375854_001001-6.html#b_9783111376776-001_ref_025" class="xref" id="xref_d28617e1384">25</a>].</p> 
+            <p class="indent webbook-style-left webbook-style-text-indent-2">Solving nonlinear optimization problems, including inverse problems, requires dedicated computational optimization methods. Among them, we can mention Newton-type approaches [<a href="9783111375854_001001-6.html#b_9783111376776-001_ref_007" class="xref" id="xref_d28617e1390">7</a>] or derivative-free approaches [<a href="9783111375854_001001-6.html#b_9783111376776-001_ref_001" class="xref" id="xref_d28617e1393">1</a>], [<a href="9783111375854_001001-6.html#b_9783111376776-001_ref_013" class="xref" id="xref_d28617e1396">13</a>], [<a href="9783111375854_001001-6.html#b_9783111376776-001_ref_018" class="xref" id="xref_d28617e1399">18</a>], [<a href="9783111375854_001001-6.html#b_9783111376776-001_ref_022" class="xref" id="xref_d28617e1402">22</a>]. We will in particular focus here on particle swarm optimization (PSO) [<a href="9783111375854_001001-6.html#b_9783111376776-001_ref_012" class="xref" id="xref_d28617e1406">12</a>], [<a href="9783111375854_001001-6.html#b_9783111376776-001_ref_016" class="xref" id="xref_d28617e1409">16</a>], [<a href="9783111375854_001001-6.html#b_9783111376776-001_ref_020" class="xref" id="xref_d28617e1412">20</a>]. On the other hand, among reduced-order models, we consider here data-driven feedforward neural networks [<a href="9783111375854_001001-6.html#b_9783111376776-001_ref_004" class="xref" id="xref_d28617e1415">4</a>], [<a href="9783111375854_001001-6.html#b_9783111376776-001_ref_008" class="xref" id="xref_d28617e1418">8</a>], in order to build a neural network approximation <span class="inline-formula webbook-style-unbold webbook-style-not-italic"><span class="alternatives"><math alttext="u𝒩" altimg="images/b_9783111376776-001_ineq_017.png"><msub><mrow><mi mathvariant="italic">u</mi></mrow><mrow><mi mathvariant="script">N</mi></mrow></msub></math></span></span> of <i>u</i> that can be used for the direct evaluations of the solution. Adaptive mesh refinement techniques are used for the generation of training data [<a href="9783111375854_001001-6.html#b_9783111376776-001_ref_023" class="xref" id="xref_d28617e1447">23</a>], which allows to control the accuracy of the training data uniformly in the parameter space [<a href="9783111375854_001001-6.html#b_9783111376776-001_ref_003" class="xref" id="xref_d28617e1450">3</a>]. The finite element simulations, as well as the training of the neural network, are done during an <i>offline</i> phase, which can be time consuming but is done once and for all. Once trained, the network can be efficiently evaluated during the <i>online</i> phase to solve the parameter identification problem.</p> 
+            <p class="indent webbook-style-left webbook-style-text-indent-2">This work is organized as follows: the finite elements-neural network model is summarized in Section <a href="9783111375854_001001-3.html#b_9783111376776-001_s_002" class="xref">2</a>. Section <a href="9783111375854_001001-4.html#b_9783111376776-001_s_003" class="xref">3</a> describes the solution method for the inverse problem, including the optimization framework relying on a Newton or a PSO approach. Numerical experiments, including both elliptic and hyperbolic PDEs, are presented in Section <a href="9783111375854_001001-5.html#b_9783111376776-001_s_006" class="xref">4</a>.</p> 
+          </section> 
+          </div></main>
+    <nav id="webbook-spine-nav" aria-label="Spine navigation">
+        <a id="webbook-previous-document" href="9783111375854_001001.html" rel="prev" title="Previous: A framework to solve inverse problems for parametric PDEs using adaptive finite elements and neural networks" aria-label="Previous: A framework to solve inverse problems for parametric PDEs using adaptive finite elements and neural networks">Previous</a>
+        <a id="webbook-next-document" href="9783111375854_001001-3.html" title="Next: 2 An adaptive finite elements—neural networks method for the direct problem" aria-label="Next: 2 An adaptive finite elements—neural networks method for the direct problem" class="webbook-lightup" rel="next">Next</a>
+    </nav>
+    <div id="webbook-toolbar"></div>
+    <div id="webbook-escape-status" role="status"></div>
+    <div id="webbook-resume-banner" role="status" hidden=""></div>
+  </body>
+</html>

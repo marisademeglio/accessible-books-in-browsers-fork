@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en" data-webbook-contract="0" data-webbook-has-published="" data-webbook-shell="1">
+  <head>
+    <meta charset="UTF-8">
+    <link rel="icon" href="favicon.png" type="image/png" sizes="64x64">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, minimum-scale=1">
+    <title>1 Introduction – Mathematical Optimization for Machine Learning</title>
+    <meta name="webbook-book-id" content="9783111377742">
+    <script src="src/js/startup.js"></script>
+    <link rel="stylesheet" href="src/css/style.css" data-webbook-local-style="">
+    <link rel="stylesheet" href="src/css/fonts.css" data-webbook-fonts="">
+    <link rel="stylesheet" data-webbook-publisher-style="" href="styles/publisher-88dfda746667bf92886e.css">
+    <meta name="webbook-narration" content="none">
+    <meta name="webbook-source" content="{&quot;file&quot;:&quot;math-optimization-ml&quot;,&quot;identifier&quot;:&quot;9783111377742&quot;,&quot;converter&quot;:&quot;0.1.0&quot;}">
+    <meta name="webbook-ui-channel" content="https://marisademeglio.github.io/accessible-books-in-browsers-fork/v0/">
+    <link rel="preconnect" href="https://daisy.org" crossorigin="anonymous">
+    <meta name="referrer" content="no-referrer">
+    <style data-webbook-baseline="">
+      html:not(.webbook-js) body {
+        display: block;
+      }
+      html:not(.webbook-js) #webbook-basic-nav {
+        display: flex !important;
+        flex-wrap: wrap;
+        gap: 1rem;
+        padding: 1rem;
+      }
+      html:not(.webbook-js) #webbook-spine-nav {
+        display: none;
+      }
+      html:not(.webbook-js) #webbook-toolbar {
+        position: static;
+        display: block !important;
+        padding: 1rem;
+        background: transparent;
+      }
+      html:not(.webbook-js) #webbook-toolbar audio {
+        display: block !important;
+        width: min(100%, 40rem);
+      }
+      html:not(.webbook-js) main {
+        padding: 1rem;
+        max-width: 65ch;
+        margin: auto;
+      }
+      html:not(.webbook-js) #webbook-escape-container {
+        display: none;
+      }
+      html:not(.webbook-js) #webbook-skip-link {
+        position: static;
+      }
+      html:not(.webbook-js) :target {
+        outline: 2px solid currentColor;
+        outline-offset: 3px;
+      }
+      @media (prefers-color-scheme: dark) {
+        html:not(.webbook-js):not(.webbook-light) {
+          --theme-bg: #111;
+          --theme-fg: #fff;
+          color-scheme: dark;
+        }
+      }
+    </style>
+    <meta name="webbook-page-file" content="9783111375854_025891-2.html">
+    <meta name="webbook-page-number" content="34">
+    <meta name="webbook-page-count" content="91">
+    <meta name="webbook-page-label" content="Section: 1 Introduction">
+    <script src="src/js/bootstrap.js" defer="" data-webbook-bootstrap=""></script>
+  </head>
+  <body>
+    <a id="webbook-skip-link" class="webbook" href="#webbook-main">Skip to text</a>
+    <nav id="webbook-basic-nav" aria-label="Book">
+      <a href="toc.html#toc-5-1">Contents</a>
+      <a href="about.html">About</a>
+      <a href="9783111375854_025891.html" rel="prev" id="webbook-basic-previous">Previous</a>
+      <a href="9783111375854_025891-3.html" rel="next" id="webbook-basic-next">Next</a>
+    </nav>
+    <main id="webbook-main" class="collection ltr webbook-style-left webbook-publisher-r2" dir="ltr"><div> 
+          <section id="b_9783111376776-005_s_001">
+            <h2 id="d73047e25968" class="webbook-style-left webbook-style-bold" tabindex="-1"><span class="label webbook-style-bold">1</span> <a></a>Introduction<a href="#d73047e25968" rel="bookmark" class="webbook" title="Link to 1 Introduction" aria-label="Link to 1 Introduction" data-webbook-reader=""><svg aria-hidden="true" role="img" width="24" height="24" fill="none" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" data-webbook-reader=""><g transform="rotate(135 12 12)" data-webbook-reader=""><path d="M9 7a1 1 0 0 1 .117 1.993L9 9H7a3 3 0 0 0-.176 5.995L7 15h2a1 1 0 0 1 .117 1.993L9 17H7a5 5 0 0 1-.217-9.995L7 7h2Zm8 0a5 5 0 0 1 .217 9.995L17 17h-2a1 1 0 0 1-.117-1.993L15 15h2a3 3 0 0 0 .176-5.995L17 9h-2a1 1 0 0 1-.117-1.993L15 7h2ZM7 11h10a1 1 0 0 1 .117 1.993L17 13H7a1 1 0 0 1-.117-1.993L7 11h10H7Z" fill="currentColor" data-webbook-reader=""></path></g></svg></a></h2> 
+            <p class="webbook-style-left">The response of many parameter-dependent physical models can be described by a functional relation <i>y</i> mapping parameters <i>p</i> to observable quantities <span class="inline-formula webbook-style-unbold webbook-style-not-italic"><span class="alternatives"><math alttext="y(p)" altimg="images/b_9783111376776-005_ineq_001.png"><mi mathvariant="italic">y</mi><mo mathvariant="normal" fence="true" stretchy="false">(</mo><mi mathvariant="italic">p</mi><mo mathvariant="normal" fence="true" stretchy="false">)</mo></math></span></span>. The inverse problem of inferring model parameters <i>p</i> from measurements <span class="inline-formula webbook-style-unbold webbook-style-not-italic"><span class="alternatives"><math alttext="ym" altimg="images/b_9783111376776-005_ineq_002.png"><msup><mrow><mi mathvariant="italic">y</mi></mrow><mrow><mi mathvariant="italic">m</mi></mrow></msup></math></span></span> is frequently encountered in various fields including physics, engineering, finance, and biology. Point estimates <span class="inline-formula webbook-style-unbold webbook-style-not-italic"><span class="alternatives"><math alttext="p∗" altimg="images/b_9783111376776-005_ineq_003.png"><msub><mrow><mi mathvariant="italic">p</mi></mrow><mrow><mo>∗</mo></mrow></msub></math></span></span>, for example, the maximum likelihood estimate <span class="inline-formula webbook-style-unbold webbook-style-not-italic"><span class="alternatives"><math alttext="arg minp‖ y(p)−ym‖" altimg="images/b_9783111376776-005_ineq_004.png"><msub><mrow><mi mathvariant="normal">arg</mi><mspace width="0.1667em"></mspace><mi mathvariant="normal">min</mi></mrow><mrow><mi mathvariant="italic">p</mi></mrow></msub><mo stretchy="false">‖</mo><mspace width="0.1667em"></mspace><mi mathvariant="italic">y</mi><mo mathvariant="normal" fence="true" stretchy="false">(</mo><mi mathvariant="italic">p</mi><mo mathvariant="normal" fence="true" stretchy="false">)</mo><mo>−</mo><msup><mrow><mi mathvariant="italic">y</mi></mrow><mrow><mi mathvariant="italic">m</mi></mrow></msup><mo stretchy="false">‖</mo></math></span></span>, are often computed by optimization methods or by sampling the posterior probability distribution of the parameters given the measurement data [<a href="9783111375854_025891-6.html#b_9783111376776-005_ref_007" class="xref" id="xref_d28617e46828">7</a>], [<a href="9783111375854_025891-6.html#b_9783111376776-005_ref_016" class="xref" id="xref_d28617e46831">16</a>].</p> 
+            <p class="indent webbook-style-left webbook-style-text-indent-2">Often, <i>y</i> is only available as a complex numerical procedure, such as the numerical solution of a partial differential equation. Solving an optimization problem for parameter estimation is then computationally expensive. The effort can be too high for online and real-time applications. Fast surrogate models approximating <i>y</i> are utilized as a replacement for the forward model when solving the inverse problems, in particular when both parameters <i>p</i> and measurements <span class="inline-formula webbook-style-unbold webbook-style-not-italic"><span class="alternatives"><math alttext="ym" altimg="images/b_9783111376776-005_ineq_005.png"><msup><mrow><mi mathvariant="italic">y</mi></mrow><mrow><mi mathvariant="italic">m</mi></mrow></msup></math></span></span> are low-dimensional. Various types of surrogates are employed, including polynomials, sparse grids, tensor trains, artificial neural networks, and Gaussian process regression (GPR) [<a href="9783111375854_025891-6.html#b_9783111376776-005_ref_027" class="xref" id="xref_d28617e46868">27</a>], [<a href="9783111375854_025891-6.html#b_9783111376776-005_ref_038" class="xref" id="xref_d28617e46872">38</a>], on which we focus here.</p> 
+            <p class="indent webbook-style-left webbook-style-text-indent-2">Surrogate models rely on values <span class="inline-formula webbook-style-unbold webbook-style-not-italic"><span class="alternatives"><math alttext="y(pi)" altimg="images/b_9783111376776-005_ineq_006.png"><mi mathvariant="italic">y</mi><mo mathvariant="normal" fence="true" stretchy="false">(</mo><msub><mrow><mi mathvariant="italic">p</mi></mrow><mrow><mi mathvariant="italic">i</mi></mrow></msub><mo mathvariant="normal" fence="true" stretchy="false">)</mo></math></span></span> at specific evaluation points <span class="inline-formula webbook-style-unbold webbook-style-not-italic"><span class="alternatives"><math alttext="pi" altimg="images/b_9783111376776-005_ineq_007.png"><msub><mrow><mi mathvariant="italic">p</mi></mrow><mrow><mi mathvariant="italic">i</mi></mrow></msub></math></span></span> as training data. The quality of the resulting surrogate heavily depends on the number and position of these sample points. Constructing an accurate surrogate model can become computationally expensive when a large number of evaluations is required. Consequently, strategies for selecting near-optimal evaluation points have been proposed, in particular for analytically well-understood GPR [<a href="9783111375854_025891-6.html#b_9783111376776-005_ref_025" class="xref" id="xref_d28617e46931">25</a>]. A priori point sets [<a href="9783111375854_025891-6.html#b_9783111376776-005_ref_010" class="xref" id="xref_d28617e46934">10</a>], [<a href="9783111375854_025891-6.html#b_9783111376776-005_ref_023" class="xref" id="xref_d28617e46937">23</a>] are effectively supplemented by adaptive designs [<a href="9783111375854_025891-6.html#b_9783111376776-005_ref_003" class="xref" id="xref_d28617e46941">3</a>], [<a href="9783111375854_025891-6.html#b_9783111376776-005_ref_015" class="xref" id="xref_d28617e46944">15</a>], [<a href="9783111375854_025891-6.html#b_9783111376776-005_ref_018" class="xref" id="xref_d28617e46947">18</a>], [<a href="9783111375854_025891-6.html#b_9783111376776-005_ref_031" class="xref" id="xref_d28617e46950">31</a>]. Active learning relies on pointwise estimates of the surrogate approximation error for guiding the selection process, usually including the parameter point that maximizes some acquisition function into the training set [<a href="9783111375854_025891-6.html#b_9783111376776-005_ref_014" class="xref" id="xref_d28617e46953">14</a>], [<a href="9783111375854_025891-6.html#b_9783111376776-005_ref_020" class="xref" id="xref_d28617e46956">20</a>], [<a href="9783111375854_025891-6.html#b_9783111376776-005_ref_036" class="xref" id="xref_d28617e46960">36</a>].</p> 
+            <p class="indent webbook-style-left webbook-style-text-indent-2">When numerical procedures like finite element (FE) solvers are employed to compute training data, the resulting evaluations of <span class="inline-formula webbook-style-unbold webbook-style-not-italic"><span class="alternatives"><math alttext="y(pi)" altimg="images/b_9783111376776-005_ineq_008.png"><mi mathvariant="italic">y</mi><mo mathvariant="normal" fence="true" stretchy="false">(</mo><msub><mrow><mi mathvariant="italic">p</mi></mrow><mrow><mi mathvariant="italic">i</mi></mrow></msub><mo mathvariant="normal" fence="true" stretchy="false">)</mo></math></span></span> are affected by discretization and truncation errors. While uniformly high accuracy can be used, this incurs a high computational effort. The trade-off between accuracy and cost has received limited systematic investigation. Besides two-level approaches using a low-fidelity and a high-fidelity model [<a href="9783111375854_025891-6.html#b_9783111376776-005_ref_022" class="xref" id="xref_d28617e46998">22</a>], an adaptive choice of evaluation tolerances has been proposed [<a href="9783111375854_025891-6.html#b_9783111376776-005_ref_026" class="xref" id="xref_d28617e47001">26</a>]. Significant efficiency gains by joint optimization of evaluation position and tolerance given a limited computational budget have been achieved [<a href="9783111375854_025891-6.html#b_9783111376776-005_ref_029" class="xref" id="xref_d28617e47004">29</a>].</p> 
+            <p class="indent webbook-style-left webbook-style-text-indent-2">In the current paper, we extend [<a href="9783111375854_025891-6.html#b_9783111376776-005_ref_029" class="xref" id="xref_d28617e47010">29</a>] by including gradient information. Gradients of FE simulations can often be obtained efficiently by solving tangent or adjoint equations [<a href="9783111375854_025891-6.html#b_9783111376776-005_ref_011" class="xref" id="xref_d28617e47013">11</a>]. We make use of gradient-enhanced GPR (GEGPR) promising higher accuracy than standard GPR [<a href="9783111375854_025891-6.html#b_9783111376776-005_ref_008" class="xref" id="xref_d28617e47016">8</a>], [<a href="9783111375854_025891-6.html#b_9783111376776-005_ref_035" class="xref" id="xref_d28617e47019">35</a>], [<a href="9783111375854_025891-6.html#b_9783111376776-005_ref_036" class="xref" id="xref_d28617e47022">36</a>]. Due to the high information content of gradient data, the required number of evaluation points is small compared to gradient-free GPR. We devise a greedy-type strategy that simultaneously optimizes the next positions and tolerances for a forward model and gradient evaluation. For that, we extend the accuracy and work models used in the optimizer to take gradient computation into account.</p> 
+            <p class="indent webbook-style-left webbook-style-text-indent-2">For measuring the accuracy of the surrogate model, we adopt a goal-oriented approach [<a href="9783111375854_025891-6.html#b_9783111376776-005_ref_032" class="xref" id="xref_d28617e47028">32</a>], assessing the approximation error by its impact on the accuracy of the identified parameter. We aim for a uniform absolute tolerance or, if that is not reachable, at least a uniform bounded deterioration relative to the exact model results. We focus on adaptive FE simulations, where standard a priori error estimates and coarse estimates of the computational work are available.</p> 
+            <p class="indent webbook-style-left webbook-style-text-indent-2">The remainder of the paper is structured as follows: In Section <a href="9783111375854_025891-3.html#b_9783111376776-005_s_002" class="xref">2</a>, we formalize the parameter identification and surrogate model construction problems, introducing notation and GEGPR. Their adaptive construction is given in Section <a href="9783111375854_025891-4.html#b_9783111376776-005_s_008" class="xref">3</a> after introducing gradient-enhanced work and accuracy models. Numerical experiments are provided in Section <a href="9783111375854_025891-5.html#b_9783111376776-005_s_012" class="xref">4</a>.</p> 
+          </section> 
+          </div></main>
+    <nav id="webbook-spine-nav" aria-label="Spine navigation">
+        <a id="webbook-previous-document" href="9783111375854_025891.html" rel="prev" title="Previous: Adaptive gradient-enhanced Gaussian process surrogates for inverse problems" aria-label="Previous: Adaptive gradient-enhanced Gaussian process surrogates for inverse problems">Previous</a>
+        <a id="webbook-next-document" href="9783111375854_025891-3.html" title="Next: 2 Surrogate-based parameter identification" aria-label="Next: 2 Surrogate-based parameter identification" class="webbook-lightup" rel="next">Next</a>
+    </nav>
+    <div id="webbook-toolbar"></div>
+    <div id="webbook-escape-status" role="status"></div>
+    <div id="webbook-resume-banner" role="status" hidden=""></div>
+  </body>
+</html>
